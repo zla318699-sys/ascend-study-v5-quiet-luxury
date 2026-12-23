@@ -64,6 +64,25 @@ class MasteryChanged:
 
 
 @dataclass(frozen=True, slots=True)
+class ExamAnswerGraded:
+    """One answered exam question, published when the exam is handed in. Learning turns it into evidence."""
+
+    exam_attempt_id: uuid.UUID
+    question_id: uuid.UUID
+    concept_id: uuid.UUID
+    subject_id: uuid.UUID
+    question_kind: str
+    difficulty: int
+    expected_ms: int
+    answer: dict[str, Any]
+    result: Result
+    score: float
+    tags: tuple[str, ...]
+    confidence: int | None
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class ExamGraded:
     learner_id: uuid.UUID
     exam_id: uuid.UUID
@@ -84,7 +103,7 @@ class LabCompleted:
     at: datetime
 
 
-Event = EvidenceRecorded | ConceptCompleted | MasteryChanged | ExamGraded | LabCompleted
+Event = EvidenceRecorded | ConceptCompleted | MasteryChanged | ExamAnswerGraded | ExamGraded | LabCompleted
 Handler = Callable[["Ctx", Any], None]
 
 

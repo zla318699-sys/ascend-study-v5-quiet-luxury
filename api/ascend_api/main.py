@@ -13,6 +13,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .core.config import Settings, get_settings
 from .core.context import AppState, system_clock
 from .core.db import assert_unprivileged, build_engine, build_sessions
+from .core.events import (
+    ConceptCompleted,
+    EventBus,
+    EvidenceRecorded,
+    ExamAnswerGraded,
+    ExamGraded,
+    LabCompleted,
+    MasteryChanged,
+)
 from .core.guard import protect_writes
 from .core.http import (
     API_HEADERS,
@@ -24,9 +33,31 @@ from .core.http import (
 )
 from .core.logs import configure_logging
 from .core.static import WebApp
+from .modules.academic.router import router as academic_router
+from .modules.assessment.router import router as assessment_router
+from .modules.cortex.router import router as cortex_router
 from .modules.identity.router import router as identity_router
+from .modules.learning import service as learning
+from .modules.learning.router import router as learning_router
+from .modules.materials.router import router as materials_router
+from .modules.memory import service as memory
+from .modules.memory.router import router as memory_router
+from .modules.planner import service as planner
+from .modules.planner.router import router as planner_router
+from .modules.simulation.router import router as simulation_router
 
 PREFIX = "/api/v1"
+ROUTERS = {
+    "identity": identity_router,
+    "materials": materials_router,
+    "academic": academic_router,
+    "assessment": assessment_router,
+    "learning": learning_router,
+    "memory": memory_router,
+    "planner": planner_router,
+    "simulation": simulation_router,
+    "cortex": cortex_router,
+}
 ERRORS: dict[int | str, dict[str, object]] = {
     status: {"model": Problem, "description": text}
     for status, text in {
@@ -47,16 +78,31 @@ def build_api() -> APIRouter:
     def health() -> Health:
         return Health(status="ok", api_version="v1")
 
-    for router, tag in ((identity_router, "identity"),):
+    for tag, router in ROUTERS.items():
         api.include_router(router, tags=[tag])
     return api
+
+
+def build_bus() -> EventBus:
+    """Handlers run in this order inside the publisher's transaction: evidence first, then what depends on it."""
+    bus = EventBus()
+    bus.subscribe(ExamAnswerGraded, learning.on_exam_answer)
+    bus.subscribe(EvidenceRecorded, learning.on_evidence)
+    bus.subscribe(EvidenceRecorded, memory.on_evidence)
+    bus.subscribe(EvidenceRecorded, planner.on_evidence)
+    bus.subscribe(ConceptCompleted, memory.on_completed)
+    bus.subscribe(ConceptCompleted, planner.on_completed)
+    bus.subscribe(MasteryChanged, planner.on_mastery)
+    bus.subscribe(ExamGraded, planner.on_exam)
+    bus.subscribe(LabCompleted, planner.on_lab)
+    return bus
 
 
 def create_app(settings: Settings | None = None, clock: Callable[[], datetime] = system_clock) -> FastAPI:
     configure_logging()
     config = settings or get_settings()
     engine = build_engine(config)
-    state = AppState(config, engine, build_sessions(engine), clock=clock)
+    state = AppState(config, engine, build_sessions(engine), bus=build_bus(), clock=clock)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:

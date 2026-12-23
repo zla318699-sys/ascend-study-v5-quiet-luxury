@@ -49,10 +49,11 @@ class Scheduled:
 
 
 def rate(review: Review) -> Rating:
-    if review.result in {"incorrect", "needs_review"}:
+    if review.result == "incorrect":
         return "again"
     pace = review.response_ms / review.expected_ms if review.response_ms is not None and review.expected_ms else None
-    if review.result == "partial" or review.confidence == 1 or (pace is not None and pace > 2):
+    # An answer that waits for a person is neither a success nor a failure: the same step is repeated.
+    if review.result in {"partial", "needs_review"} or review.confidence == 1 or (pace is not None and pace > 2):
         return "hard"
     if review.confidence == 3 and pace is not None and pace <= 0.75:
         return "easy"

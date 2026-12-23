@@ -214,6 +214,8 @@ def check_key(key: Key) -> list[str]:
     elif isinstance(payload, s.OrderingPayload):
         if Counter(solution.order or []) != Counter(item.id for item in payload.items):
             problems.append("order")
+        elif solution.order == [item.id for item in payload.items]:
+            problems.append("items_already_in_order")
     elif isinstance(payload, s.MatchingPayload):
         pairs = solution.pairs or {}
         if set(pairs) != {i.id for i in payload.left} or not set(pairs.values()) <= {i.id for i in payload.right}:

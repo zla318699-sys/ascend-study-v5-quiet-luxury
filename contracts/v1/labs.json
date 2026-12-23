@@ -1,0 +1,9 @@
+{
+  "network": ["mac-learning", "vlan", "stp"],
+  "processor": ["fetch-execute", "alu-flags", "loop-program"],
+  "workshop": ["no-display", "overheating", "no-boot"],
+  "database": ["foreign-keys", "inner-join", "transaction"],
+  "basic": ["loop-trace", "condition-trace", "form-events"],
+  "system": ["scheduling", "permissions", "file-tree"],
+  "report": ["structure", "evidence"]
+}

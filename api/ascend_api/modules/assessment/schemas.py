@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
 from ascend_api.core.http import DTO
+from ascend_api.core.shared import Source, Title
 
 Slug = Annotated[str, StringConstraints(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")]
 Line = Annotated[str, StringConstraints(min_length=1, max_length=600)]
@@ -180,20 +181,13 @@ class SolutionBody(DTO):
     ordered: bool = False
 
 
-class Source(DTO):
-    document_id: uuid.UUID
-    title: str
-    page_number: int | None
-    synthetic: bool
-
-
 class QuestionView(DTO):
     """Never carries the solution. There is no field for it, so it cannot leak by accident."""
 
     id: uuid.UUID
     subject_id: uuid.UUID
     concept_id: uuid.UUID
-    concept_title: str
+    concept_title: Title
     prompt: str
     payload: Payload
     hint: str | None
@@ -359,7 +353,7 @@ class ResultItem(DTO):
 
 class ConceptScore(DTO):
     concept_id: uuid.UUID
-    title: str
+    title: Title
     earned: float
     points: float
 
@@ -394,11 +388,10 @@ class AttemptSummary(DTO):
 
 class TopicFrequency(DTO):
     concept_id: uuid.UUID
-    title: str
+    title: Title
     appearances: int
     papers: int
     years: list[int]
-    mastery: float | None
 
 
 class FrequencyReport(DTO):
@@ -428,6 +421,22 @@ class ReviewQueueItem(DTO):
 class ManualGrade(DTO):
     points: float = Field(ge=0)
     comment: Annotated[str, StringConstraints(max_length=1000)] = ""
+
+
+class SqlTable(DTO):
+    columns: list[str]
+    rows: list[list[str | int | float | None]]
+    truncated: bool
+
+
+class ExamDateView(DTO):
+    subject_id: uuid.UUID
+    exam_on: date
+    priority: int = Field(default=2, ge=1, le=3)
+
+
+class ExamDates(DTO):
+    items: list[ExamDateView] = Field(max_length=30)
 
 
 class SqlRun(DTO):

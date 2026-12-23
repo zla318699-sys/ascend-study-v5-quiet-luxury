@@ -69,6 +69,12 @@ PROBLEMS: Mapping[str, tuple[int, str, str]] = {
     "step_mismatch": (409, "انتقلت الجلسة إلى خطوة أخرى.", "The session has moved to another step."),
     "exam_in_progress": (409, "أنهِ الامتحان الجاري أولًا.", "Finish the running exam first."),
     "exam_closed": (409, "انتهى وقت الامتحان وتم تسليمه.", "The exam time is over and it was submitted."),
+    "already_submitted": (409, "سلّمت هذا الامتحان من قبل.", "You have already handed in this exam."),
+    "not_enough_questions": (
+        409,
+        "لا توجد أسئلة كافية لهذا الاختيار. وسّع النطاق أو قلّل العدد.",
+        "There are not enough questions for this choice. Widen the scope or ask for fewer.",
+    ),
     "confirmation_required": (409, "أكّد الإجراء قبل تنفيذه.", "Confirm the action before it runs."),
     "schedule_conflict": (409, "يتعارض الموعد مع موعد آخر.", "This time overlaps another slot."),
     "file_rejected": (422, "الملف غير صالح أو يحتوي على عناصر غير آمنة.", "The file is invalid or unsafe."),

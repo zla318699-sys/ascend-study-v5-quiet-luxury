@@ -59,6 +59,22 @@ CREATE FUNCTION ascend.exam_question_open(p_question uuid) RETURNS boolean
     WHERE q.tenant_id = ascend.current_tenant() AND q.question_id = p_question
       AND q.exam_id IN (SELECT ascend.opened_exams(false)))
 $$;
+-- How often past papers asked about each concept. Counts only: which question sits in which paper stays hidden.
+CREATE FUNCTION ascend.topic_frequency(p_subject uuid)
+  RETURNS TABLE (concept_id uuid, appearances bigint, papers bigint, years integer[], subject_papers bigint, synthetic boolean)
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+  WITH paper AS (
+    SELECT e.id, e.year, e.synthetic FROM ascend.exams e
+    WHERE e.tenant_id = ascend.current_tenant() AND e.subject_id = p_subject
+      AND e.kind = 'historical' AND e.status = 'published')
+  SELECT q.concept_id, count(*), count(DISTINCT p.id),
+         array_agg(DISTINCT p.year::integer ORDER BY p.year::integer) FILTER (WHERE p.year IS NOT NULL),
+         (SELECT count(*) FROM paper), bool_or(p.synthetic)
+  FROM paper p
+  JOIN ascend.exam_questions x ON x.tenant_id = ascend.current_tenant() AND x.exam_id = p.id
+  JOIN ascend.questions q ON q.tenant_id = x.tenant_id AND q.id = x.question_id
+  GROUP BY q.concept_id
+$$;
 -- "No answer before an attempt" as a database rule: an attempt must exist, and the question must not be part
 -- of an exam that is still running.
 CREATE FUNCTION ascend.solution_unlocked(p_question uuid) RETURNS boolean
@@ -292,7 +308,7 @@ BEGIN
   END LOOP;
 
   FOREACH t IN ARRAY ARRAY['users', 'sessions', 'rate_limits', 'memberships', 'tenants', 'audit_events', 'class_groups',
-      'class_members', 'assignments', 'exams', 'exam_questions', 'exam_attempts', 'recall_attempts', 'documents', 'notes'] LOOP
+      'class_members', 'assignments', 'questions', 'exams', 'exam_questions', 'exam_attempts', 'recall_attempts', 'documents', 'notes'] LOOP
     EXECUTE format('CREATE POLICY definer_access ON ascend.%I TO ascend_v5_definer USING (true) WITH CHECK (true)', t);
   END LOOP;
 END $rls$;
@@ -488,7 +504,7 @@ GRANT USAGE ON SCHEMA ascend TO ascend_v5_runtime, ascend_v5_definer, ascend_v5_
 GRANT SELECT, INSERT, UPDATE ON ascend.users, ascend.sessions TO ascend_v5_definer;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ascend.rate_limits TO ascend_v5_definer;
 GRANT SELECT, INSERT ON ascend.memberships, ascend.audit_events TO ascend_v5_definer;
-GRANT SELECT ON ascend.tenants, ascend.class_groups, ascend.class_members, ascend.assignments, ascend.exams,
+GRANT SELECT ON ascend.tenants, ascend.class_groups, ascend.class_members, ascend.assignments, ascend.questions, ascend.exams,
   ascend.exam_questions, ascend.exam_attempts, ascend.recall_attempts, ascend.documents, ascend.notes TO ascend_v5_definer;
 
 GRANT CREATE ON SCHEMA ascend TO ascend_v5_definer;

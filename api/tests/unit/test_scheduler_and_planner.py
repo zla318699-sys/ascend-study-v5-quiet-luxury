@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from ascend_api.core.reasons import ReasonCode
@@ -43,7 +44,8 @@ def test_an_error_restarts_the_schedule_and_counts_a_lapse() -> None:
         (Review("correct", TODAY, confidence=2, response_ms=150_000), "hard"),
         (Review("correct", TODAY, confidence=3, response_ms=20_000), "easy"),
         (Review("correct", TODAY, confidence=3), "good"),
-        (Review("needs_review", TODAY), "again"),
+        (Review("needs_review", TODAY), "hard"),
+        (Review("incorrect", TODAY, confidence=3), "again"),
     ],
 )
 def test_rating_uses_result_confidence_and_time(review: Review, rating: str) -> None:
@@ -108,7 +110,7 @@ def test_interleaving_keeps_everything_and_avoids_neighbours_when_possible(group
         inside = [index for g, index in result if g == group]
         assert inside == sorted(inside)
     if groups and max(groups.count(g) for g in set(groups)) <= (len(groups) + 1) // 2:
-        assert all(a[0] != b[0] for a, b in zip(result, result[1:], strict=False))
+        assert all(a[0] != b[0] for a, b in pairwise(result))
 
 
 # ------------------------------------------------------------------ planner

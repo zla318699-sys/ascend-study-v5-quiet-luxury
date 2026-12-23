@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -193,4 +193,22 @@ class ExamAnswer(LearnerRow):
         attempt_id="exam_attempts",
         question_id="questions",
         graded_by="memberships?",
+    )
+
+
+class ExamDate(LearnerRow):
+    """The learner's real exam calendar. Reviews, plans and readiness all count towards these days."""
+
+    __tablename__ = "exam_dates"
+    rls = "learner"
+
+    subject_id: Mapped[uuid.UUID]
+    exam_on: Mapped[date]
+    priority: Mapped[int] = mapped_column(SmallInteger)
+
+    __table_args__ = refs(
+        UniqueConstraint("tenant_id", "learner_id", "subject_id"),
+        CheckConstraint("priority BETWEEN 1 AND 3", name="priority"),
+        learner_id="memberships",
+        subject_id="subjects",
     )

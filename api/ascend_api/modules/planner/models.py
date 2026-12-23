@@ -30,22 +30,6 @@ class Availability(LearnerRow):
     )
 
 
-class ExamDate(LearnerRow):
-    __tablename__ = "exam_dates"
-    rls = "learner"
-
-    subject_id: Mapped[uuid.UUID]
-    exam_on: Mapped[date]
-    priority: Mapped[int] = mapped_column(SmallInteger)
-
-    __table_args__ = refs(
-        UniqueConstraint("tenant_id", "learner_id", "subject_id"),
-        CheckConstraint("priority BETWEEN 1 AND 3", name="priority"),
-        learner_id="memberships",
-        subject_id="subjects",
-    )
-
-
 class PlanItem(LearnerRow):
     __tablename__ = "plan_items"
     rls = "learner"
