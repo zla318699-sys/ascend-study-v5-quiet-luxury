@@ -1,0 +1,2 @@
+# ARCHITECTURE
+React 19 + TypeScript + Vite + Tailwind v4; FastAPI + SQLAlchemy + Alembic + PostgreSQL 17; Vitest + Pytest. Modular monolith. Separate frontend/backend, domain services, versioned API contracts, migrations, tests. PWA/mobile login first integrated slice. No stack replacement. Separate new database, ports, Git and test roles; never touch old DB. ASTRA defines contracts before dependent work.

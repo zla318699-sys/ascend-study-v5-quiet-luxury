@@ -1,0 +1,2 @@
+# Quality gates
+Every task: source-grounded requirements, TDD red/green, full relevant suite, independent review, actual diff, evidence and unresolved blockers. Mandatory security, functionality, accessibility; skipped is not pass. Verify RTL, mobile, PWA, keyboard, reduced motion, tenant isolation, source provenance, simulation correctness, real persistence. No release or push without approval. Scorecard: visual 20, luxury 15, motion 15, functionality 15, interactive learning 15, UX 10, performance 5, security 5; subjective rubric not benchmark.

@@ -1,0 +1,2 @@
+# CORTEX-SPEC
+Rules-first engines Tutor, Memory, Planner, Examiner, Diagnostician, Visualizer, Simulator, Strategist, Analyst, Verifier. Explain recommendations with evidence and uncertainty. Mistake DNA: forgetting, confusion, misunderstanding, application, phrasing, recurrence, prerequisite, interpretation; confirm diagnosis before targeted remedy. Knowledge graph nodes with mastery/review/weak/learning, prerequisites, source, errors and simulation links. Optional local AI only if authorized and resources permit. No paid APIs.

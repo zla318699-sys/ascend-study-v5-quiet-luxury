@@ -1,0 +1,2 @@
+# MOTION-SYSTEM
+110/180/240ms micro-transitions, cubic-bezier(.22,1,.36,1); longer teaching sequences user-controlled. Shared element, morph, spring, parallax, camera, scroll, stagger, lighting, character, material, gesture and cinematic reveal only when useful. Reduced motion, pause/skip, keyboard controls, no flashing, no motion-dependent learning. Lite/Balanced/Ultra preserve identical functionality. One heavy scene at a time, lazy load, dispose resources, static fallback.
