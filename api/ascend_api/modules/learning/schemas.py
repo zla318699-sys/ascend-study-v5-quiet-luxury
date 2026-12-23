@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
 from ascend_api.core.http import DTO
 from ascend_api.core.reasons import Reason
 from ascend_api.core.shared import Title
+from ascend_api.modules.academic.figures import Visual
 from ascend_api.modules.academic.schemas import ConceptBrief, ConceptLink, ExplanationView
 from ascend_api.modules.assessment.schemas import FeedbackView, PracticeAnswer, QuestionView
 
@@ -116,6 +117,9 @@ class SessionStart(DTO):
     mode: Mode = "focus"
     goal: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""
     minutes: int = Field(default=30, ge=5, le=120)
+    # The learner's own strategy profile. The client sends it, so a session can be started differently for once.
+    explanation: Literal["steps", "analogy", "visual", "practice"] = "steps"
+    challenge: Literal["gentle", "steady", "hard"] = "steady"
 
 
 class SessionAdvance(DTO):
@@ -143,7 +147,7 @@ class SessionResult(DTO):
     after: MasteryView
 
 
-class SessionView(DTO):
+class StudySessionView(DTO):
     """Everything the current step may show and nothing it must hide: no explanation while recalling."""
 
     id: uuid.UUID
@@ -160,7 +164,7 @@ class SessionView(DTO):
     active_seconds: int
     question_number: int
     explanation: ExplanationView | None
-    visual: dict[str, Any] | None
+    visual: Visual | None
     question: QuestionView | None
     feedback: FeedbackView | None
     mistake: MistakeView | None
@@ -169,7 +173,7 @@ class SessionView(DTO):
 
 
 class CurrentSession(DTO):
-    session: SessionView | None
+    session: StudySessionView | None
 
 
 class SessionSummary(DTO):

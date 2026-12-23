@@ -1,0 +1,310 @@
+code = "technical-reports"
+title_ar = "التقارير الفنية"
+title_en = "Technical Reports"
+summary = "تكتب تقرير يتفهم من أول مرة: كل معلومة في مكانها، وكل ادعاء وراه دليل."
+lab = "report"
+
+[[chapter]]
+title_ar = "بناء التقرير"
+title_en = "Building the report"
+
+[[chapter.concept]]
+code = "tr-structure"
+title_ar = "أجزاء التقرير الفني"
+title_en = "Report structure"
+summary = "كل قسم بيجاوب على سؤال واحد، والقارئ عارف يدوّر فين."
+difficulty = 1
+importance = 5
+minutes = 20
+lab = "report/structure"
+primary = """
+التقرير الفني ليه ترتيب معروف، وكل جزء بيجاوب على سؤال.
+الملخص (Abstract): إيه الموضوع والنتيجة في كام سطر؟
+المقدمة (Introduction): إيه المشكلة، وليه مهمة؟
+الطريقة (Method): عملت إيه بالظبط، بحيث حد تاني يقدر يكرره؟
+النتايج (Results): لقيت إيه؟ أرقام وملاحظات من غير رأي.
+المناقشة (Discussion): النتايج دي معناها إيه؟ هنا التفسير.
+الخاتمة والتوصيات (Conclusion): نعمل إيه بعد كده؟
+المراجع (References): جبت المعلومات منين؟
+"""
+alternate = """
+قاعدة سريعة: النتايج فيها اللي شفته، والمناقشة فيها اللي فهمته. لو الجملة فيها "لأن" أو "ده معناه"، غالبًا مكانها المناقشة.
+الملخص بيتقري الأول، بس بيتكتب الأخير.
+"""
+analogy = "زي بلاغ محضر: إيه المشكلة، عملت إيه، لقيت إيه، وده معناه إيه."
+mnemonic = "مشكلة، طريقة، نتيجة، معنى، توصية."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "رحلة القارئ في التقرير"
+items = [
+  { id = "abstract", label = "الملخص", note = "الخلاصة في كام سطر." },
+  { id = "intro", label = "المقدمة", note = "المشكلة وأهميتها." },
+  { id = "method", label = "الطريقة", note = "الخطوات اللي حد تاني يقدر يكررها." },
+  { id = "results", label = "النتايج", note = "أرقام وملاحظات من غير رأي." },
+  { id = "discussion", label = "المناقشة", note = "تفسير النتايج." },
+  { id = "conclusion", label = "الخاتمة", note = "التوصيات." },
+  { id = "references", label = "المراجع", note = "مصدر كل معلومة." },
+]
+steps = [
+  { focus = ["abstract"], say = "المدير ممكن يقرا الملخص بس، فلازم يكفّيه." },
+  { focus = ["intro", "method"], say = "بعدها المشكلة، وعملت إيه علشان تحلها." },
+  { focus = ["results"], say = "اللي لقيته: أرقام وملاحظات بس." },
+  { focus = ["discussion"], say = "هنا بس تقول رأيك: الأرقام دي معناها إيه." },
+  { focus = ["conclusion", "references"], say = "وفي الآخر التوصيات، والمصادر اللي اعتمدت عليها." },
+]
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب أقسام التقرير."
+items = { results = "النتايج", conclusion = "الخاتمة والتوصيات", intro = "المقدمة", discussion = "المناقشة", method = "الطريقة" }
+order = ["intro", "method", "results", "discussion", "conclusion"]
+tags = { order = ["confusion:results-vs-discussion"] }
+why = "المشكلة الأول، وبعدها الخطوات، وبعدها اللي ظهر، وبعدها معناه، وبعدها التوصية."
+difficulty = 1
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الجملة: \"الشبكة بطيئة لأن السويتش القديم مش مستحمل الحمل\". تحطها في أنهي قسم؟"
+lab = "report/structure"
+options = { method = "الطريقة", results = "النتايج", discussion = "المناقشة", references = "المراجع" }
+right = ["discussion"]
+wrong = { method = ["interpretation"], results = ["confusion:results-vs-discussion"], references = ["interpretation"] }
+why = "فيها تفسير (لأن)، والتفسير مكانه المناقشة. في النتايج نكتب القياس بس: السرعة 12 ميجابت."
+hint = "الجملة دي ملاحظة ولا تفسير؟"
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "ليه بنكتب خطوات الطريقة بالتفصيل؟"
+options = { a = "علشان التقرير يبقى أطول", b = "علشان حد تاني يقدر يكررها ويتأكد", c = "علشان ده شكل رسمي", d = "علشان نعوّض نقص النتايج" }
+right = ["b"]
+wrong = { a = ["misconception:longer-is-better"], c = ["interpretation"], d = ["interpretation"] }
+why = "قابلية التكرار هي اللي بتخلي النتايج موثوقة. لو محدش يقدر يعيدها، محدش يقدر يصدّقها."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept]]
+code = "tr-style"
+title_ar = "اللغة الموضوعية الدقيقة"
+title_en = "Precise, objective language"
+summary = "أرقام بدل أوصاف، وجملة واحدة لكل فكرة."
+difficulty = 2
+importance = 4
+minutes = 15
+needs = [{ code = "tr-structure", why = "لغة النتايج غير لغة المناقشة، فلازم تفرّق بينهم الأول." }]
+primary = """
+القارئ مش قدامك علشان يسألك، فالجملة لازم توصل لوحدها.
+استبدل الوصف العام برقم: بدل "الجهاز كان سخن جدًا"، اكتب "وصلت حرارة المعالج لـ 94 درجة بعد 10 دقايق".
+ابعد عن الآراء الشخصية في النتايج، زي "للأسف" و"رائع".
+جملة واحدة لكل فكرة، والمصطلح الواحد باسم واحد في التقرير كله. لو سمّيته سويتش في الأول، ما تسمّيهوش موزّع بعدها.
+عرّف الاختصار أول مرة: وحدة المعالجة المركزية (CPU).
+"""
+alternate = """
+اسأل عن كل جملة: لو حد عارض، أقدر أثبتها برقم؟ لو لأ، يا إما تكتب الرقم، يا إما تشيل الوصف.
+"""
+analogy = "روشتة الدكتور: مش بيكتب خد شوية من الدوا، بيكتب 5 مللي كل 8 ساعات."
+mnemonic = "رقم، فكرة واحدة، اسم واحد."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "قبل وبعد"
+columns = ["غامضة", "دقيقة"]
+rows = [
+  { id = "heat", label = "الحرارة", cells = ["الجهاز سخن جدًا", "وصلت لـ 94 درجة بعد 10 دقايق"] },
+  { id = "speed", label = "السرعة", cells = ["النت بطيء أوي", "السرعة 12 من أصل 100 ميجابت"] },
+  { id = "count", label = "العدد", cells = ["أجهزة كتير عطلت", "عطل 7 أجهزة من 30"] },
+]
+steps = [
+  { focus = ["heat"], say = "سخن جدًا بالنسبة لمين؟ الرقم والوقت بيحسموا." },
+  { focus = ["speed"], say = "الرقم لوحده مش كفاية، قول من أصل كام." },
+  { focus = ["count"], say = "كتير كلمة كل واحد بيفهمها بشكل. 7 من 30 ملهاش غير معنى واحد." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "أنهي جملة تنفع في قسم النتايج؟"
+options = { a = "للأسف السيرفر كان وحش النهارده", b = "توقف السيرفر 3 مرات بين 9 و11 صباحًا", c = "أعتقد إن السيرفر قديم", d = "السيرفر بيقف كتير جدًا" }
+right = ["b"]
+wrong = { a = ["misconception:opinion-in-results"], c = ["misconception:opinion-in-results"], d = ["misconception:vague-is-fine"] }
+why = "فيها عدد ووقت ومفيش رأي. الباقي وصف أو ظن."
+difficulty = 1
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "الجملة \"الجهاز بيفصل كتير\" غامضة. اكتبها بشكل ينفع في تقرير فني."
+min_words = 3
+ideas = [
+  { id = "number", label = "فيها عدد", any_of = ["مرات", "مره", "مرتين", "3", "4", "5", "تلات", "اربع", "خمس", "2", "6"] },
+  { id = "period", label = "فيها فترة أو وقت", any_of = ["ساعه", "ساعات", "يوم", "دقيقه", "دقايق", "اسبوع", "النهارده", "صباحا", "كل يوم", "خلال"] },
+]
+model = "توقف الجهاز عن العمل 4 مرات خلال ساعتين من التشغيل."
+tags = { number = ["misconception:vague-is-fine"], period = ["misconception:vague-is-fine"] }
+why = "العدد والفترة بيخلوا الجملة قابلة للقياس، وحد تاني يقدر يتأكد منها."
+difficulty = 2
+seconds = 90
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "تغيير اسم نفس الجهاز كل شوية (سويتش، موزّع، محوّل) بيخلي التقرير أحلى. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "confuse", label = "القارئ هيفتكرهم أجهزة مختلفة", any_of = ["يتلخبط", "هيتلخبط", "لخبطه", "يلخبط", "اجهزه مختلفه", "كذا جهاز", "التباس", "مش هيفهم", "جهاز تاني"] }]
+tags = { value = ["misconception:synonyms-are-style"], justification = ["interpretation"] }
+why = "في التقارير الفنية، الاسم الواحد للحاجة الواحدة. التنويع بيخلي القارئ يفتكر إن فيه كذا جهاز."
+difficulty = 2
+seconds = 60
+
+[[chapter]]
+title_ar = "الدليل والعرض"
+title_en = "Evidence and presentation"
+
+[[chapter.concept]]
+code = "tr-evidence"
+title_ar = "الأدلة والمراجع"
+title_en = "Evidence and references"
+summary = "كل ادعاء وراه قياس عملته أو مصدر موثوق."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "report/evidence"
+needs = [{ code = "tr-structure", why = "الدليل بيتحط في النتايج، والمصدر في المراجع." }]
+primary = """
+الادعاء (Claim) جملة محتاجة إثبات: "الترقية هتقلل الأعطال".
+الدليل (Evidence) نوعين: قياس عملته بنفسك، أو معلومة من مصدر تاني لازم تذكره.
+الدليل لازم يكون عن نفس الادعاء. صورة للجهاز مش دليل على سرعته، لكن قياس السرعة قبل وبعد دليل.
+الاقتباس جوه النص (Citation) بيشاور على المرجع الكامل في الآخر. كل اقتباس ليه مرجع، وكل مرجع اتذكر في النص.
+نقل كلام حد من غير ما تذكره اسمه انتحال (Plagiarism)، حتى لو غيّرت كام كلمة.
+"""
+alternate = """
+لكل ادعاء اسأل: عرفت منين؟ لو "قسته"، حط القياس. لو "قريته"، حط المرجع. لو "حاسس"، شيل الجملة.
+"""
+analogy = "محامي في محكمة: مفيش كلمة بتتاخد لوحدها، لازم ورقة أو شاهد."
+mnemonic = "قسته؟ وريه. قريته؟ اذكره."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "الادعاء ده يعدّي؟"
+nodes = [
+  { id = "claim", label = "ادعاء", column = 0, row = 1 },
+  { id = "source", label = "عرفت منين؟", column = 1, row = 1, tone = "key" },
+  { id = "measured", label = "قسته: حط القياس", column = 2, row = 0, tone = "good" },
+  { id = "read", label = "قريته: حط المرجع", column = 2, row = 1, tone = "good" },
+  { id = "felt", label = "حاسس: شيل الجملة", column = 2, row = 2, tone = "bad" },
+]
+links = [
+  { source = "claim", target = "source" },
+  { source = "source", target = "measured" },
+  { source = "source", target = "read" },
+  { source = "source", target = "felt" },
+]
+steps = [
+  { focus = ["claim"], say = "عندك جملة بتقول حاجة محتاجة إثبات." },
+  { focus = ["source"], say = "اسأل نفسك: عرفت منين؟" },
+  { focus = ["measured"], say = "لو من قياسك، حط الأرقام والطريقة." },
+  { focus = ["read"], say = "لو من مصدر، اذكره في النص وفي المراجع." },
+  { focus = ["felt"], say = "لو مجرد إحساس، مكانه مش التقرير." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الادعاء: \"السويتش الجديد قلّل فقد الحزم\". أنهي دليل يدعمه؟"
+lab = "report/evidence"
+options = { photo = "صورة للسويتش الجديد", measure = "نسبة الفقد قبل التركيب وبعده", price = "فاتورة الشراء", opinion = "رأي الفني إنه أحسن" }
+right = ["measure"]
+wrong = { photo = ["misconception:any-attachment-is-evidence"], price = ["misconception:any-attachment-is-evidence"], opinion = ["misconception:opinion-is-evidence"] }
+why = "الادعاء عن تغيّر في نسبة الفقد، فالدليل لازم يقيس نفس النسبة قبل وبعد."
+hint = "الدليل لازم يقيس نفس الحاجة اللي الادعاء بيتكلم عنها."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "أخدت فقرة من موقع وغيّرت كام كلمة ومن غير ما تذكر المصدر. ده اسمه إيه؟"
+options = { a = "تلخيص مقبول", b = "انتحال", c = "اقتباس", d = "مناقشة" }
+right = ["b"]
+wrong = { a = ["misconception:rewording-is-enough"], c = ["misconception:rewording-is-enough"], d = ["interpretation"] }
+why = "الفكرة لسه مش بتاعتك. الاقتباس والتلخيص الاتنين محتاجين مرجع."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل ادعاء بالدليل المناسب."
+left = { speed = "الشبكة بقت أسرع", users = "الطلبة راضيين عن المعمل", rule = "المعيار بيحدد طول الكابل بـ 100 متر" }
+right_side = { survey = "نتيجة استبيان وعدد المشاركين", ref = "رقم المعيار في المراجع", test = "قياس السرعة قبل وبعد" }
+pairs = { speed = "test", users = "survey", rule = "ref" }
+tags = { speed = ["application"], users = ["application"], rule = ["application"] }
+why = "الأداء بيتقاس، والرضا بيتسأل عنه الناس، والمعايير بنرجع لنصها."
+difficulty = 2
+seconds = 70
+
+[[chapter.concept]]
+code = "tr-figures"
+title_ar = "الجداول والأشكال"
+title_en = "Tables and figures"
+summary = "تختار الشكل حسب السؤال، وترقّمه، وتذكره في النص."
+difficulty = 2
+importance = 3
+minutes = 15
+needs = [{ code = "tr-evidence", why = "الشكل طريقة لعرض الدليل." }]
+related = [{ code = "tr-style", why = "عنوان الشكل لازم يكون دقيق زي الجمل." }]
+primary = """
+اختار حسب السؤال: القارئ محتاج أرقام محددة؟ جدول. محتاج يشوف اتجاه مع الوقت؟ رسم خطي. محتاج يقارن بين فئات؟ أعمدة.
+كل جدول وكل شكل ليه رقم وعنوان. العرف الشائع: عنوان الجدول فوقه، وعنوان الشكل تحته.
+اذكر كل واحد في النص قبل ما يظهر: "يوضح جدول 2...".
+اكتب الوحدات على المحاور وفي رؤوس الأعمدة: ثانية، ميجابت، درجة.
+لو شكل محدش ذكره في النص، شيله.
+"""
+alternate = """
+الجدول للبحث عن رقم، والرسم لرؤية نمط. لو بتكرر نفس الأرقام في الاتنين، اختار واحد.
+"""
+analogy = "خريطة وجدول مواعيد القطر: الخريطة تورّيك الاتجاه، والجدول يقولك الساعة كام بالظبط."
+mnemonic = "رقم محدد؟ جدول. اتجاه؟ خط. مقارنة؟ أعمدة."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "أنهي عرض لأنهي سؤال؟"
+columns = ["السؤال", "العرض المناسب"]
+rows = [
+  { id = "exact", label = "أرقام محددة", cells = ["سعر كل قطعة كام؟", "جدول"] },
+  { id = "trend", label = "اتجاه مع الوقت", cells = ["الحرارة بتزيد إزاي؟", "رسم خطي"] },
+  { id = "groups", label = "مقارنة فئات", cells = ["أنهي معمل فيه أعطال أكتر؟", "أعمدة"] },
+]
+steps = [
+  { focus = ["exact"], say = "لو القارئ هيدوّر على رقم بعينه، الجدول أسرع." },
+  { focus = ["trend"], say = "لو المهم التغيّر مع الوقت، الخط بيوريه في لحظة." },
+  { focus = ["groups"], say = "ولو بتقارن بين مجموعات، الأعمدة أوضح." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "عايز توضّح إزاي حرارة المعالج زادت على مدار ساعة. تختار إيه؟"
+options = { a = "جدول من 60 صف", b = "رسم خطي", c = "صورة للمعالج", d = "فقرة طويلة" }
+right = ["b"]
+wrong = { a = ["confusion:table-vs-chart"], c = ["misconception:any-attachment-is-evidence"], d = ["interpretation"] }
+why = "السؤال عن اتجاه مع الوقت، والخط بيوضّحه بنظرة. الجدول هيخلّي القارئ يدوّر."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "cloze"
+prompt = "كمّل العرف الشائع في التقارير."
+text = "عنوان الجدول بيتكتب [[table]]، وعنوان الشكل بيتكتب [[figure]]."
+blanks = { table = ["فوقه", "فوق", "فوق الجدول", "اعلاه", "above"], figure = ["تحته", "تحت", "تحت الشكل", "اسفله", "below"] }
+tags = { table = ["interpretation"], figure = ["interpretation"] }
+why = "العرف الشائع: عنوان الجدول فوق، وعنوان الشكل تحت. ولو الجهة اللي بتكتب لها ليها قالب، امشي عليه."
+difficulty = 1
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "ينفع تحط شكل في التقرير من غير ما تذكره في النص. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "purpose", label = "القارئ مش هيعرف الشكل بيثبت إيه", any_of = ["القارئ", "مش هيعرف", "بيثبت", "علاقته", "يوضح", "معناه", "ليه موجود", "سبب وجوده"] }]
+tags = { value = ["misconception:any-attachment-is-evidence"], justification = ["interpretation"] }
+why = "النص هو اللي بيقول للقارئ يبص على إيه في الشكل. شكل من غير ذكر بيبقى زينة."
+difficulty = 1
+seconds = 55

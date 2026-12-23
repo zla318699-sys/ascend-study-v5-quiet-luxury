@@ -64,6 +64,8 @@ class ReasonCode(StrEnum):
     VERIFIED_DAYS = "verified_days"
     ONE_STEP_FROM_MASTERY = "one_step_from_mastery"
     ASSIGNED_BY_TEACHER = "assigned_by_teacher"
+    EXAM_RUNNING = "exam_running"
+    SESSION_OPEN = "session_open"
 
 
 class Reason(DTO):

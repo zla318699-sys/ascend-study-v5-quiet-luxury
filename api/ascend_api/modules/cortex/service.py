@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 
 from ascend_api.core.context import Ctx
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, refusal
 from ascend_api.core.query import mine
 from ascend_api.modules.academic import service as academic
 from ascend_api.modules.assessment import service as assessment
@@ -109,6 +110,34 @@ def decide(ctx: Ctx, choice: schemas.Decision) -> None:
         )
     )
     ctx.db.flush()
+
+
+def decisions(ctx: Ctx, cursor: str | None, limit: int) -> schemas.DecisionLog:
+    query = mine(ctx, RecommendationDecision)
+    if cursor:
+        at, last = identity.decode_cursor(cursor, 2)
+        try:
+            edge = (datetime.fromisoformat(at), uuid.UUID(last))
+        except ValueError as error:
+            raise refusal("cursor", "unknown_cursor") from error
+        query = query.where(tuple_(RecommendationDecision.at, RecommendationDecision.id) < edge)
+    order = (RecommendationDecision.at.desc(), RecommendationDecision.id.desc())
+    rows = ctx.db.scalars(query.order_by(*order).limit(limit + 1)).all()
+    page = rows[:limit]
+    return schemas.DecisionLog(
+        items=[
+            schemas.DecisionEntry(
+                id=row.id,
+                at=row.at,
+                decision=cast(Any, row.decision),
+                note=row.learner_note,
+                quiet_until=row.quiet_until,
+                advice=schemas.Recommendation.model_validate(row.snapshot),
+            )
+            for row in page
+        ],
+        next_cursor=identity.encode_cursor(page[-1].at.isoformat(), str(page[-1].id)) if len(rows) > limit else None,
+    )
 
 
 def rescue(ctx: Ctx, subject_id: uuid.UUID, minutes: int) -> schemas.RescuePlan:

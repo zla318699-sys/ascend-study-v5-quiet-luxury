@@ -111,6 +111,11 @@ class ApiError(HTTPException):
         self.issues = list(details)
 
 
+def refusal(field: str, code: str) -> ApiError:
+    """A well-formed request that cannot be accepted, naming the field so that a form can point at it."""
+    return ApiError("invalid_request", details=[Issue(field=field, code=code)])
+
+
 def prefers_english(request: Request) -> bool:
     return request.headers.get("accept-language", "").strip().lower().startswith("en")
 

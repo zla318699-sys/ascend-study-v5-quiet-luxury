@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from ascend_api.core import audit
 from ascend_api.core.context import Ctx
 from ascend_api.core.events import ExamAnswerGraded, ExamGraded
-from ascend_api.core.http import ApiError, Issue
+from ascend_api.core.http import ApiError, Issue, refusal
 from ascend_api.core.query import find, find_mine, mine, within
 from ascend_api.core.shared import Title
 from ascend_api.modules.academic import service as academic
@@ -239,11 +239,18 @@ def exams(ctx: Ctx, subject_id: uuid.UUID | None = None) -> list[s.ExamView]:
 
 
 def _add_exam(
-    ctx: Ctx, title: str, kind: str, subject_id: uuid.UUID, minutes: int, chosen: Sequence[Question], status: str
+    ctx: Ctx,
+    title: str,
+    kind: str,
+    subject_id: uuid.UUID,
+    minutes: int,
+    chosen: Sequence[Question],
+    status: str,
+    exam_id: uuid.UUID | None = None,
 ) -> Exam:
     row = Exam(
         tenant_id=ctx.tenant_id,
-        id=uuid.uuid4(),
+        id=exam_id or uuid.uuid4(),
         subject_id=subject_id,
         title=title,
         kind=kind,
@@ -267,8 +274,17 @@ def _add_exam(
     return row
 
 
-def create_custom(ctx: Ctx, request: s.CustomExam, mastery: Mapping[uuid.UUID, float]) -> s.ExamView:
-    """mastery: concept score from 0 to 1. weak favours low scores; adaptive also matches difficulty to them."""
+def create_custom(
+    ctx: Ctx, request: s.CustomExam, mastery: Mapping[uuid.UUID, float], exam_id: uuid.UUID | None = None
+) -> s.ExamView:
+    """mastery: concept score from 0 to 1. weak favours low scores; adaptive also matches difficulty to them.
+
+    A caller that may repeat the request passes exam_id, and the second call returns the first exam.
+    """
+    if exam_id and (made := ctx.db.get(Exam, (ctx.tenant_id, exam_id))):
+        return _exam_view(made, 0, None)
+    if request.subject_id not in academic.subject_titles(ctx):
+        raise ApiError("not_found")
     rows = bank(ctx, subject_id=request.subject_id)
     if len(rows) < request.question_count:
         raise ApiError("not_enough_questions")
@@ -297,9 +313,8 @@ def create_custom(ctx: Ctx, request: s.CustomExam, mastery: Mapping[uuid.UUID, f
     chosen.sort(key=lambda row: (row.difficulty, ranks[row.id]))
     label = {"balanced": "متوازن", "weak": "على نقاط ضعفك", "adaptive": "على مستواك"}[request.focus]
     title = f"امتحان {label}، {request.question_count} أسئلة"
-    return _exam_view(
-        _add_exam(ctx, title, "custom", request.subject_id, request.minutes, chosen, "published"), 0, None
-    )
+    exam = _add_exam(ctx, title, "custom", request.subject_id, request.minutes, chosen, "published", exam_id)
+    return _exam_view(exam, 0, None)
 
 
 def create_exam(ctx: Ctx, draft: s.ExamDraft) -> s.ExamView:
@@ -321,6 +336,24 @@ def create_exam(ctx: Ctx, draft: s.ExamDraft) -> s.ExamView:
 
 def exam_title(ctx: Ctx, exam_id: uuid.UUID) -> str:
     return find(ctx, Exam, exam_id).title
+
+
+def exam_subject(ctx: Ctx, exam_id: uuid.UUID) -> uuid.UUID:
+    """The subject of an exam that can be given to a class. A learner's own custom exam cannot."""
+    row = find(ctx, Exam, exam_id)
+    if row.kind == "custom" or row.status == "archived":
+        raise ApiError("not_found")
+    return row.subject_id
+
+
+def publish_exam(ctx: Ctx, exam_id: uuid.UUID) -> None:
+    row = find(ctx, Exam, exam_id)
+    if row.status == "draft":
+        if row.owner_id != ctx.member_id and not ctx.is_admin:
+            raise ApiError("forbidden")
+        row.status = "published"
+        ctx.db.flush()
+        audit.record(ctx, "exam.published", target=("exam", exam_id))
 
 
 def start_exam(ctx: Ctx, exam_id: uuid.UUID) -> s.AttemptView:
@@ -621,11 +654,12 @@ def attempts(ctx: Ctx, learner_id: uuid.UUID | None = None, limit: int = 50) -> 
     ]
 
 
-def attempts_of_exam(ctx: Ctx, exam_id: uuid.UUID) -> dict[uuid.UUID, tuple[str, float | None]]:
+def attempts_of_exam(
+    ctx: Ctx, exam_id: uuid.UUID, since: datetime | None = None
+) -> dict[uuid.UUID, tuple[str, float | None]]:
     """learner → (status, percent) of the latest attempt. Row security limits this to the caller's learners."""
-    rows = ctx.db.scalars(
-        within(ctx, ExamAttempt).where(ExamAttempt.exam_id == exam_id).order_by(ExamAttempt.started_at)
-    )
+    query = within(ctx, ExamAttempt).where(ExamAttempt.exam_id == exam_id).order_by(ExamAttempt.started_at)
+    rows = ctx.db.scalars(query.where(ExamAttempt.started_at >= since) if since else query)
     return {
         row.learner_id: (row.status, None if row.score is None else round(100 * row.score / row.max_score, 1))
         for row in rows
@@ -643,6 +677,8 @@ def has_running_exam(ctx: Ctx) -> uuid.UUID | None:
 
 
 def frequency(ctx: Ctx, subject_id: uuid.UUID) -> s.FrequencyReport:
+    if subject_id not in academic.subject_titles(ctx):
+        raise ApiError("not_found")
     rows = ctx.db.execute(text("SELECT * FROM ascend.topic_frequency(:subject)"), {"subject": subject_id}).all()
     titles = {item.id: item.title for item in academic.concepts(ctx, subject_id=subject_id)}
     topics = [
@@ -893,7 +929,7 @@ def save_question(ctx: Ctx, draft: s.QuestionDraft, question_id: uuid.UUID | Non
     try:
         ctx.db.flush()
     except IntegrityError as error:
-        raise ApiError("invalid_request") from error
+        raise refusal("concept_id", "unknown_concept") from error
     audit.record(ctx, "question.saved", target=("question", row.id), status=draft.status)
     return _authored(ctx, [row])[0]
 

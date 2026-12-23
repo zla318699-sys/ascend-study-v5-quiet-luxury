@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ascend_api.core.context import Ctx
 from ascend_api.core.events import ConceptCompleted, EvidenceRecorded
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, refusal
 from ascend_api.core.query import find_mine, mine, within
 from ascend_api.core.reasons import Reason, ReasonCode, why
 from ascend_api.modules.academic import service as academic
@@ -173,7 +173,7 @@ def overview(ctx: Ctx) -> schemas.MemoryOverview:
                 ReviewLog.at >= ctx.now - timedelta(days=30),
             )
             .group_by(ReviewLog.grade)
-        ).tuples()
+        ).all()
     )
     done = sum(grades.values())
     return schemas.MemoryOverview(
@@ -222,6 +222,7 @@ def answer(ctx: Ctx, item_id: uuid.UUID, question_id: uuid.UUID, sent: PracticeA
 
 
 def concept_schedule(ctx: Ctx, concept_id: uuid.UUID) -> schemas.ConceptSchedule:
+    academic.concept(ctx, concept_id)
     row = _item_for(ctx, concept_id)
     logs = ctx.db.scalars(
         mine(ctx, ReviewLog).where(ReviewLog.concept_id == concept_id).order_by(ReviewLog.at.desc()).limit(20)
@@ -247,6 +248,8 @@ def _node(row: MindmapNode) -> schemas.MindmapNodeView:
 
 
 def mindmap(ctx: Ctx, subject_id: uuid.UUID) -> schemas.Mindmap:
+    if subject_id not in academic.subject_titles(ctx):
+        raise ApiError("not_found")
     rows = ctx.db.scalars(
         mine(ctx, MindmapNode)
         .where(MindmapNode.subject_id == subject_id)
@@ -257,7 +260,7 @@ def mindmap(ctx: Ctx, subject_id: uuid.UUID) -> schemas.Mindmap:
 
 def add_node(ctx: Ctx, new: schemas.MindmapNodeCreate) -> schemas.MindmapNodeView:
     if new.parent_id and find_mine(ctx, MindmapNode, new.parent_id).subject_id != new.subject_id:
-        raise ApiError("invalid_request")
+        raise refusal("parent_id", "other_subject")
     if new.concept_id:
         known = ctx.db.scalars(mine(ctx, MindmapNode).where(MindmapNode.concept_id == new.concept_id)).one_or_none()
         if known:  # one place per concept: finishing the same session twice must not grow the map
@@ -274,7 +277,7 @@ def add_node(ctx: Ctx, new: schemas.MindmapNodeCreate) -> schemas.MindmapNodeVie
     try:
         ctx.db.flush()
     except IntegrityError as error:
-        raise ApiError("invalid_request") from error
+        raise refusal("concept_id" if new.concept_id else "subject_id", "unknown_reference") from error
     return _node(row)
 
 
@@ -282,7 +285,7 @@ def edit_node(ctx: Ctx, node_id: uuid.UUID, change: schemas.MindmapNodeUpdate) -
     row = find_mine(ctx, MindmapNode, node_id, lock=True)
     values = change.model_dump(exclude_unset=True)
     if values.get("label", "x") is None:
-        raise ApiError("invalid_request")
+        raise refusal("label", "missing")
     if parent := values.get("parent_id"):
         parents: dict[uuid.UUID, uuid.UUID | None] = dict(
             ctx.db.execute(
@@ -291,14 +294,14 @@ def edit_node(ctx: Ctx, node_id: uuid.UUID, change: schemas.MindmapNodeUpdate) -
                     MindmapNode.learner_id == ctx.member_id,
                     MindmapNode.subject_id == row.subject_id,
                 )
-            ).tuples()
+            ).all()
         )
         cursor: uuid.UUID | None = parent
         if parent not in parents:
             raise ApiError("not_found")
         while cursor is not None:
             if cursor == node_id:  # a node cannot hang below itself
-                raise ApiError("invalid_request")
+                raise refusal("parent_id", "circle")
             cursor = parents.get(cursor)
     for name, value in values.items():
         setattr(row, name, value)

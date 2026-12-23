@@ -1,0 +1,314 @@
+code = "processors"
+title_ar = "المعالجات الدقيقة"
+title_en = "Processors"
+summary = "المعالج من جوه: بيجيب الأمر، يفهمه، ينفّذه، ويسيب علامات عن النتيجة."
+lab = "processor"
+
+[[chapter]]
+title_ar = "المعالج من جوه"
+title_en = "Inside the CPU"
+
+[[chapter.concept]]
+code = "cpu-parts"
+title_ar = "مكوّنات المعالج"
+title_en = "CPU components"
+summary = "وحدة تحسب، ووحدة تنظّم، ومسجّلات صغيرة بتشيل اللي شغالين عليه دلوقتي."
+difficulty = 1
+importance = 4
+minutes = 15
+primary = """
+المعالج فيه تلات أجزاء أساسية.
+وحدة الحساب والمنطق (ALU) بتعمل الجمع والطرح والمقارنة والعمليات المنطقية.
+وحدة التحكم (Control Unit) بتقرا الأمر وتوزّع الإشارات: مين يشتغل، وإمتى.
+المسجّلات (Registers) خانات صغيرة وسريعة جدًا جوه المعالج. أهمها: عدّاد البرنامج (PC) فيه عنوان الأمر الجاي، ومسجّل الأمر (IR) فيه الأمر الحالي، والمُراكِم (ACC) فيه نتيجة الحساب.
+"""
+alternate = """
+ALU بتحسب، وCU بتأمر، والمسجّلات بتفتكر.
+لو نسيت مين بيعمل إيه، اسأل: هل دي عملية حسابية؟ يبقى ALU. هل ده توقيت وتنظيم؟ يبقى CU.
+"""
+analogy = "مطبخ صغير: الشيف هو ALU، ومدير المطبخ اللي بيقرا الطلبات هو CU، والترابيزة اللي قدام الشيف هي المسجّلات."
+mnemonic = "ALU تحسب، CU تنظّم، Registers تشيل."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "أجزاء المعالج"
+nodes = [
+  { id = "cu", label = "وحدة التحكم CU", column = 1, row = 0, tone = "key", note = "بتفك الأمر وتوزّع الإشارات" },
+  { id = "pc", label = "عدّاد البرنامج PC", column = 0, row = 1, note = "عنوان الأمر الجاي" },
+  { id = "ir", label = "مسجّل الأمر IR", column = 1, row = 1, note = "الأمر الحالي" },
+  { id = "acc", label = "المُراكِم ACC", column = 2, row = 1, note = "نتيجة الحساب" },
+  { id = "alu", label = "وحدة الحساب ALU", column = 2, row = 0, tone = "good" },
+  { id = "ram", label = "الذاكرة RAM", column = 1, row = 2, note = "بره المعالج" },
+]
+links = [
+  { source = "pc", target = "ram", label = "عنوان" },
+  { source = "ram", target = "ir", label = "أمر" },
+  { source = "ir", target = "cu" },
+  { source = "cu", target = "alu", label = "إشارة" },
+  { source = "alu", target = "acc", label = "نتيجة" },
+]
+steps = [
+  { focus = ["pc"], say = "PC شايل عنوان الأمر الجاي." },
+  { focus = ["ram", "ir"], say = "الأمر بييجي من الذاكرة ويتحط في IR." },
+  { focus = ["cu"], say = "وحدة التحكم بتفهم الأمر وتبعت الإشارات." },
+  { focus = ["alu"], say = "لو الأمر محتاج حساب، ALU بتنفّذه." },
+  { focus = ["acc"], say = "والنتيجة بتتخزن في ACC." },
+]
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل جزء بوظيفته."
+left = { alu = "ALU", cu = "Control Unit", pc = "Program Counter", ir = "Instruction Register" }
+right_side = { signals = "توزيع إشارات التحكم والتوقيت", math = "الجمع والمقارنة", current = "الأمر الحالي", next = "عنوان الأمر الجاي" }
+pairs = { alu = "math", cu = "signals", pc = "next", ir = "current" }
+tags = { alu = ["confusion:alu-vs-cu"], cu = ["confusion:alu-vs-cu"], pc = ["confusion:pc-vs-ir"], ir = ["confusion:pc-vs-ir"] }
+why = "ALU للحساب، وCU للتنظيم. PC فيه العنوان، وIR فيه الأمر نفسه."
+hint = "PC عنوان، وIR محتوى."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "أنهي مسجّل فيه عنوان الأمر الجاي؟"
+options = { a = "IR", b = "ACC", c = "PC", d = "ALU" }
+right = ["c"]
+wrong = { a = ["confusion:pc-vs-ir"], b = ["interpretation"], d = ["confusion:alu-vs-cu"] }
+why = "PC بيشاور على الأمر الجاي. IR بيشيل الأمر الحالي بعد ما اتجاب. وALU مش مسجّل أصلًا."
+difficulty = 1
+seconds = 30
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "المسجّلات أسرع من الذاكرة RAM. صح ولا غلط، وليه؟"
+value = true
+because = [{ id = "inside", label = "لأنها جوه المعالج نفسه", any_of = ["جوه المعالج", "داخل المعالج", "جوا المعالج", "جوه البروسيسور", "اقرب", "قريبه", "inside"] }]
+tags = { value = ["misconception:ram-fastest"], justification = ["interpretation"] }
+why = "المسجّلات جوه المعالج وعددها قليل، فالوصول ليها في دورة واحدة تقريبًا. RAM بعيدة ومحتاجة دورات أكتر."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "cpu-cycle"
+title_ar = "دورة الجلب والفك والتنفيذ"
+title_en = "Fetch–decode–execute cycle"
+summary = "المعالج بيكرر تلات خطوات لكل أمر: يجيبه، يفهمه، ينفّذه."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "processor/fetch-execute"
+needs = [{ code = "cpu-parts", why = "الدورة بتستخدم PC وIR وALU في كل خطوة." }]
+primary = """
+المعالج مش بيعمل غير حاجة واحدة بيكررها: دورة الأمر.
+الجلب (Fetch): العنوان اللي في PC بيروح للذاكرة، والأمر بييجي يتحط في IR، وPC بيزيد علشان يشاور على اللي بعده.
+الفك (Decode): وحدة التحكم بتقرا الأمر وتعرف المطلوب إيه والبيانات فين.
+التنفيذ (Execute): ALU بتحسب، أو بيانات بتتنقل، أو PC بيتغيّر لو الأمر قفز (Jump).
+وبعدها الدورة تبدأ من الأول.
+"""
+alternate = """
+هات، افهم، نفّذ. وخد بالك: PC بيزيد في مرحلة الجلب، مش بعد التنفيذ.
+علشان كده لو أمر قفز اتنفّذ، هو بيكتب فوق القيمة اللي زادت.
+"""
+analogy = "بتطبخ من كتاب: تقرا السطر، تفهم المطلوب، تعمله، وصباعك يتحرك للسطر اللي بعده."
+mnemonic = "هات، افهم، نفّذ. وPC بيسبق بخطوة."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "دورة أمر واحد"
+items = [
+  { id = "address", label = "PC ← الذاكرة", note = "العنوان بيتبعت للذاكرة." },
+  { id = "fetch", label = "الأمر ← IR", note = "الأمر وصل واتخزن في IR." },
+  { id = "step", label = "PC + 1", note = "العدّاد جهز للأمر الجاي." },
+  { id = "decode", label = "الفك", note = "وحدة التحكم فهمت الأمر." },
+  { id = "execute", label = "التنفيذ", note = "ALU حسبت، أو بيانات اتنقلت." },
+]
+steps = [
+  { focus = ["address"], say = "PC بيقول للذاكرة: عايز اللي في العنوان ده." },
+  { focus = ["fetch"], say = "الأمر بيرجع ويتحط في IR." },
+  { focus = ["step"], say = "PC بيزيد واحد دلوقتي، قبل ما ننفّذ." },
+  { focus = ["decode"], say = "وحدة التحكم بتفك الأمر." },
+  { focus = ["execute"], say = "وأخيرًا التنفيذ، وبعدها نبدأ من الأول." },
+]
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب خطوات دورة الأمر."
+items = { execute = "ALU تنفّذ العملية", send = "عنوان PC يروح للذاكرة", decode = "وحدة التحكم تفك الأمر", load = "الأمر يتخزن في IR وPC يزيد" }
+order = ["send", "load", "decode", "execute"]
+tags = { order = ["confusion:fetch-vs-decode"] }
+why = "ما ينفعش نفك أمر لسه ما وصلش، ولا ننفّذ أمر لسه ما فهمناهوش."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "PC قيمته 4، والمعالج لسه مخلّص مرحلة الجلب (Fetch) للأمر اللي في العنوان 4. قيمة PC دلوقتي كام؟"
+lab = "processor/fetch-execute"
+options = { four = "4", five = "5", zero = "0", three = "3" }
+right = ["five"]
+wrong = { four = ["misconception:pc-increments-after-execute"], zero = ["interpretation"], three = ["interpretation"] }
+why = "PC بيزيد جوه مرحلة الجلب نفسها، فأول ما الأمر يوصل لـ IR يبقى PC بيشاور على 5."
+hint = "PC بيزيد إمتى بالظبط؟"
+difficulty = 3
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "أمر القفز (Jump) بيغيّر ترتيب التنفيذ إزاي؟"
+min_words = 4
+ideas = [{ id = "pc", label = "بيكتب عنوان جديد في PC", any_of = ["PC", "عداد البرنامج", "العداد", "program counter"] }]
+model = "أمر القفز بيكتب عنوان جديد في عدّاد البرنامج PC، فالأمر الجاي بيتجاب من المكان الجديد."
+tags = { pc = ["confusion:pc-vs-ir"] }
+why = "المعالج دايمًا بيجيب الأمر اللي PC بيشاور عليه. لو غيّرنا PC، غيّرنا الأمر الجاي."
+difficulty = 3
+seconds = 90
+
+[[chapter]]
+title_ar = "النتايج والذاكرة"
+title_en = "Results and memory"
+
+[[chapter.concept]]
+code = "cpu-flags"
+title_ar = "أعلام الحالة"
+title_en = "Status flags"
+summary = "بتات صغيرة بتوصف آخر نتيجة: صفر؟ سالبة؟ فيه حمل؟ فيه فيض؟"
+difficulty = 3
+importance = 4
+minutes = 20
+lab = "processor/alu-flags"
+needs = [{ code = "cpu-parts", why = "الأعلام بتطلع من ALU بعد كل عملية." }]
+primary = """
+بعد كل عملية، ALU بتسيب علامات في مسجّل الحالة.
+Zero (Z) بتبقى 1 لو النتيجة صفر.
+Sign (S) بتبقى 1 لو أعلى بت في النتيجة 1، يعني النتيجة سالبة لو بنتعامل بإشارة.
+Carry (C) بتبقى 1 لو الجمع طلع رقم أكبر من عدد البتات، وده للأعداد من غير إشارة.
+Overflow (V) بتبقى 1 لو النتيجة بإشارة غلط: مثلًا جمعنا موجبين وطلع سالب.
+في 8 بت: 255 + 1 = 0، يعني Z = 1 وC = 1. لكن 127 + 1 = 128، وده بإشارة معناه 128-، يعني S = 1 وV = 1 وC = 0.
+"""
+alternate = """
+Carry للأعداد من غير إشارة، وOverflow للأعداد بإشارة. دول مش نفس الحاجة، وممكن واحد يبقى 1 والتاني 0.
+"""
+analogy = "عدّاد عربية من تلات خانات: بعد 999 بيرجع 000، ومعاه لمبة بتقولك إنه لف. اللمبة دي هي Carry."
+mnemonic = "C من غير إشارة، V بإشارة."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "نفس الجمع، علامات مختلفة (8 بت)"
+columns = ["النتيجة", "Z", "C", "V"]
+rows = [
+  { id = "simple", label = "5 + 3", cells = ["8", "0", "0", "0"] },
+  { id = "wrap", label = "255 + 1", cells = ["0", "1", "1", "0"] },
+  { id = "signed", label = "127 + 1", cells = ["128", "0", "0", "1"] },
+  { id = "both", label = "128 + 128", cells = ["0", "1", "1", "1"] },
+]
+steps = [
+  { focus = ["simple"], say = "جمع عادي، ومفيش أي علامة." },
+  { focus = ["wrap"], say = "255 + 1 عدّت الـ 8 بت: النتيجة صفر وفيه حمل. بإشارة دي 1- + 1 = 0، يعني صح، فمفيش فيض." },
+  { focus = ["signed"], say = "127 + 1 من غير إشارة تمام، لكن بإشارة طلعت سالبة، فده فيض." },
+  { focus = ["both"], say = "128 + 128: حمل وفيض مع بعض." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "معالج 8 بت جمع 255 + 1. أنهي وصف صح لأعلام Z وC؟"
+lab = "processor/alu-flags"
+options = { both = "Z = 1 وC = 1", zero = "Z = 1 وC = 0", carry = "Z = 0 وC = 1", none = "Z = 0 وC = 0" }
+right = ["both"]
+wrong = { zero = ["misconception:carry-means-negative"], carry = ["interpretation"], none = ["interpretation"] }
+why = "النتيجة الحقيقية 256 محتاجة 9 بت. الـ 8 بت الباقية كلها أصفار فـ Z = 1، والبت التاسع راح في Carry فـ C = 1."
+hint = "اكتب 255 بالثنائي وزوّد عليها 1."
+difficulty = 3
+seconds = 70
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "في 8 بت بإشارة، 127 + 1 طلعت 128-. أنهي علامة بتقول إن النتيجة غلط؟"
+options = { c = "Carry", v = "Overflow", z = "Zero", p = "Parity" }
+right = ["v"]
+wrong = { c = ["confusion:carry-vs-overflow"], z = ["interpretation"], p = ["interpretation"] }
+why = "Overflow مخصوصة للأعداد بإشارة: موجب + موجب ما ينفعش يطلع سالب. Carry هنا بصفر."
+difficulty = 3
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "إيه الفرق بين Carry وOverflow؟"
+min_words = 5
+ideas = [
+  { id = "carry", label = "Carry للأعداد من غير إشارة", any_of = ["carry من غير اشاره", "carry بدون اشاره", "carry للاعداد من غير", "من غير اشاره", "بدون اشاره", "unsigned"] },
+  { id = "overflow", label = "Overflow للأعداد بإشارة", any_of = ["overflow باشاره", "overflow للاعداد باشاره", "باشاره", "signed", "موجب وسالب", "الاشاره"] },
+]
+model = "Carry بتظهر لما الجمع من غير إشارة يعدّي عدد البتات، وOverflow بتظهر لما النتيجة بإشارة تطلع غلط."
+tags = { carry = ["confusion:carry-vs-overflow"], overflow = ["confusion:carry-vs-overflow"] }
+why = "نفس عملية الجمع بتطلع العلامتين. إحنا اللي بنختار نبص على أنهي واحدة حسب نوع الأرقام."
+difficulty = 4
+seconds = 100
+
+[[chapter.concept]]
+code = "cpu-memory"
+title_ar = "هرمية الذاكرة"
+title_en = "Memory hierarchy"
+summary = "كل ما الذاكرة قربت من المعالج بقت أسرع وأصغر وأغلى."
+difficulty = 2
+importance = 4
+minutes = 15
+needs = [{ code = "cpu-parts", why = "المسجّلات هي أول درجة في السلم." }]
+related = [{ code = "cpu-cycle", why = "مرحلة الجلب سرعتها بتعتمد على الأمر موجود فين." }]
+primary = """
+مفيش ذاكرة سريعة وكبيرة ورخيصة في نفس الوقت، فبنستخدم درجات.
+المسجّلات: أسرع حاجة، وعددها قليل، وجوه المعالج.
+الذاكرة المخبأة (Cache) بمستوياتها L1 وL2 وL3: بتشيل نسخة من اللي بنستخدمه كتير.
+الذاكرة الرئيسية (RAM): أكبر وأبطأ، وبتفضى لما الكهربا تقطع.
+التخزين (SSD أو HDD): الأكبر والأبطأ، وبيفضل محتفظ بالبيانات.
+لو البيانات لقيناها في Cache اسمها Hit، ولو مش موجودة اسمها Miss ونروح للدرجة اللي بعدها.
+"""
+alternate = """
+ليه Cache بتنجح مع إنها صغيرة؟ لأن البرامج بترجع لنفس البيانات (محلية زمنية)، وبتستخدم اللي جنبها (محلية مكانية).
+"""
+analogy = "الكتاب المفتوح قدامك هو المسجّل، والكتب على المكتب هي Cache، والمكتبة في الأوضة هي RAM، ومخزن الكتب في مدينة تانية هو الهارد."
+mnemonic = "فوق: سريع وصغير. تحت: كبير وبطيء."
+
+[chapter.concept.visual]
+kind = "layers"
+title = "سلم الذاكرة"
+items = [
+  { id = "registers", label = "المسجّلات", note = "جوه المعالج، وأسرع حاجة." },
+  { id = "cache", label = "Cache L1 وL2 وL3", note = "نسخة من اللي بنستخدمه كتير." },
+  { id = "ram", label = "RAM", note = "البرامج اللي شغالة دلوقتي. بتفضى مع قطع الكهربا." },
+  { id = "disk", label = "SSD أو HDD", note = "الملفات اللي بتفضل موجودة." },
+]
+steps = [
+  { focus = ["registers"], say = "المعالج بيشتغل على اللي في المسجّلات بس." },
+  { focus = ["cache"], say = "لو محتاج حاجة تانية، بيدوّر الأول في Cache." },
+  { focus = ["ram"], say = "لو مش هناك، يبقى Miss، ونروح لـ RAM." },
+  { focus = ["disk"], say = "ولو مش في RAM أصلًا، بنجيبها من التخزين، وده الأبطأ بكتير." },
+]
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب من الأسرع للأبطأ."
+items = { ram = "RAM", hdd = "هارد HDD", reg = "المسجّلات", cache = "Cache" }
+order = ["reg", "cache", "ram", "hdd"]
+tags = { order = ["misconception:ram-fastest"] }
+why = "كل ما نبعد عن المعالج، السعة بتزيد والسرعة بتقل."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "المعالج دوّر على بيانات في Cache وما لقاهاش. ده اسمه إيه، وبيروح فين؟"
+options = { a = "Hit، ويكمّل عادي", b = "Miss، ويروح للدرجة اللي بعدها", c = "Overflow، ويقف", d = "Interrupt، ويعيد التشغيل" }
+right = ["b"]
+wrong = { a = ["confusion:hit-vs-miss"], c = ["interpretation"], d = ["interpretation"] }
+why = "Miss يعني مش موجودة هنا. بنروح للمستوى اللي بعده لحد RAM، وبنحط نسخة في Cache للمرة الجاية."
+difficulty = 2
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "لو الكهربا قطعت، البيانات اللي في RAM بتفضل موجودة. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "volatile", label = "RAM ذاكرة متطايرة محتاجة كهربا", any_of = ["متطايره", "محتاجه كهربا", "محتاجه كهرباء", "بتفضي", "بتتمسح", "تتمسح", "بتضيع", "volatile", "مؤقته"] }]
+tags = { value = ["confusion:ram-vs-storage"], justification = ["interpretation"] }
+why = "RAM متطايرة (Volatile): بتحتفظ بالبيانات طول ما فيه كهربا. التخزين هو اللي بيحتفظ بيها."
+difficulty = 1
+seconds = 50

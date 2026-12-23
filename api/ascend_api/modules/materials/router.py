@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 
 from ascend_api.core.context import Member, Student
 from ascend_api.core.guard import Throttle
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import refusal
 from ascend_api.modules.identity.service import decode_cursor, encode_cursor
 
 from . import schemas, service
@@ -101,7 +101,7 @@ def list_notes(
         try:
             before = (datetime.fromisoformat(moment), uuid.UUID(last))
         except ValueError as error:
-            raise ApiError("invalid_request") from error
+            raise refusal("cursor", "unknown_cursor") from error
     items, more = service.notes(ctx, subject_id, concept_id, document_id, before, limit)
     following = encode_cursor(items[-1].updated_at.isoformat(), str(items[-1].id)) if more else None
     return schemas.NotePage(items=items, next_cursor=following)

@@ -7,6 +7,8 @@ a missing database is an error, not a skip, once the opt-in is set.
 from __future__ import annotations
 
 import os
+import random
+import traceback
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -18,11 +20,18 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from ascend_api.core.config import Settings
+from ascend_api.core.http import handle_unexpected_error
 from ascend_api.core.security import hash_password
 from ascend_api.main import create_app
+from ascend_api.modules.identity.models import Tenant
+from ascend_api.seed.curriculum import Curriculum, write_curriculum
+from ascend_api.seed.learner import right_answer, wrong_answer
+from fastapi import Request, Response
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = "https://study.test"
@@ -207,3 +216,60 @@ def world(database: Database, make_client: Callable[[], TestClient]) -> Iterator
     with database.admin() as connection:
         connection.execute("DELETE FROM ascend.rate_limits")
     yield World(database, make_client)
+
+
+@dataclass(frozen=True)
+class School:
+    """A synthetic institution with the whole demo curriculum. Shared by tests that only read content."""
+
+    tenant_id: uuid.UUID
+    made: Curriculum
+
+    def concept(self, code: str) -> str:
+        return str(self.made.concepts[code])
+
+    def subject(self, code: str) -> str:
+        return str(self.made.subjects[code])
+
+    def question(self, code: str) -> str:
+        return str(self.made.questions[code])
+
+    def right(self, question: dict) -> dict:
+        return right_answer(self.made.keys[uuid.UUID(question["id"])]).model_dump(mode="json")
+
+    def wrong(self, question: dict) -> dict:
+        rng = random.Random(question["id"])
+        return wrong_answer(self.made.keys[uuid.UUID(question["id"])], rng).model_dump(mode="json")
+
+
+def build_school(database: Database) -> School:
+    tenant_id = uuid.uuid4()
+    engine = create_engine(database.migrator_dsn)
+    with Session(engine) as db, db.begin():
+        db.add(Tenant(id=tenant_id, name="معهد الاختبار", slug=f"s-{tenant_id.hex[:12]}", synthetic=True))
+        db.flush()
+        made = write_curriculum(db, tenant_id, Clock.now)
+    engine.dispose()
+    return School(tenant_id, made)
+
+
+@pytest.fixture(scope="session")
+def school(database: Database) -> School:
+    return build_school(database)
+
+
+@pytest.fixture
+def own_school(database: Database) -> School:
+    """For tests that change content or read institution-wide numbers."""
+    return build_school(database)
+
+
+@pytest.fixture(autouse=True)
+def show_server_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The product logs only an error id and type. A failing test needs the traceback."""
+
+    async def handler(request: Request, error: Exception) -> Response:
+        traceback.print_exception(error)
+        return await handle_unexpected_error(request, error)
+
+    monkeypatch.setattr("ascend_api.main.handle_unexpected_error", handler)

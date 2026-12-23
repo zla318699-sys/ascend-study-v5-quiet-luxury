@@ -50,7 +50,7 @@ OVERRIDES: dict[str, dict[str, Any]] = {
     "plan_items": {"kind": "learn", "status": "planned", "minutes": 30},
     "missions": {"kind": "recall", "target": 3, "progress": 0},
     "achievements": {"kind": "crystal"},
-    "assignments": {"kind": "concept", "status": "published"},
+    "assignments": {"kind": "concept", "status": "draft"},
     "schedule_slots": {"start_minute": 60, "end_minute": 120},
     "simulation_runs": {"status": "completed"},
     "recommendation_decisions": {"decision": "accepted"},

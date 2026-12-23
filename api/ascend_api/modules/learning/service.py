@@ -299,7 +299,7 @@ def progress(ctx: Ctx, learner_id: uuid.UUID | None = None) -> list[schemas.Subj
         )
         .order_by(RecallAttempt.at.desc())
     )
-    for subject_id, outcome in rows.tuples():
+    for subject_id, outcome in rows:
         recent[subject_id].append(outcome or "")
     result = []
     for subject in academic.subjects(ctx):
@@ -534,7 +534,7 @@ def _seen(ctx: Ctx, concept_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, datetim
         )
         .group_by(RecallAttempt.question_id)
     )
-    return dict(rows.tuples())
+    return dict(rows.all())
 
 
 def pick_question(ctx: Ctx, concept_id: uuid.UUID) -> uuid.UUID | None:
@@ -590,12 +590,12 @@ def _facts(row: StudySession, concept: ConceptBrief, has_model: bool, links: int
         has_links=links > 0,
         loops_used=state["loops"],
         loops_allowed=rules.reteach_loops,
-        questions_left=max(0, min(len(state["questions"]), rules.questions) - state["asked"]),
+        questions_left=max(0, min(len(state["questions"]), state["target"]) - state["asked"]),
         last_correct=state["last_correct"],
     )
 
 
-def start_session(ctx: Ctx, start: schemas.SessionStart) -> schemas.SessionView:
+def start_session(ctx: Ctx, start: schemas.SessionStart) -> schemas.StudySessionView:
     catch_up(ctx)
     if assessment.has_running_exam(ctx):
         raise ApiError("exam_in_progress")
@@ -604,9 +604,9 @@ def start_session(ctx: Ctx, start: schemas.SessionStart) -> schemas.SessionView:
     questions = assessment.pick(
         ctx,
         concept.id,
-        rules.questions + rules.reteach_loops,
+        rules.questions + rules.reteach_loops + 1,
         _seen(ctx, [concept.id]),
-        hardest_first=rules.hardest_first,
+        hardest_first=rules.hardest_first or start.challenge == "hard",
     )
     if not questions:
         raise ApiError("not_enough_questions")
@@ -628,6 +628,8 @@ def start_session(ctx: Ctx, start: schemas.SessionStart) -> schemas.SessionView:
             "last_correct": True,
             "attempts": [],
             "before": concept_mastery(ctx, concept.id).state,
+            "explanation": start.explanation,
+            "target": rules.questions + (start.explanation == "practice"),
         },
         started_at=ctx.now,
         resumed_at=ctx.now,
@@ -650,7 +652,7 @@ def current_view(ctx: Ctx) -> schemas.CurrentSession:
     return schemas.CurrentSession(session=_session_view(ctx, row) if row else None)
 
 
-def session_view(ctx: Ctx, session_id: uuid.UUID) -> schemas.SessionView:
+def session_view(ctx: Ctx, session_id: uuid.UUID) -> schemas.StudySessionView:
     return _session_view(ctx, find_mine(ctx, StudySession, session_id))
 
 
@@ -668,7 +670,7 @@ def _expect(ctx: Ctx, session_id: uuid.UUID, step: str) -> StudySession:
     return row
 
 
-def advance(ctx: Ctx, session_id: uuid.UUID, move: schemas.SessionAdvance) -> schemas.SessionView:
+def advance(ctx: Ctx, session_id: uuid.UUID, move: schemas.SessionAdvance) -> schemas.StudySessionView:
     row = _expect(ctx, session_id, move.expected_step)
     concept = academic.concept(ctx, row.concept_id)
     has_model = academic.visual(ctx, concept.id) is not None
@@ -689,7 +691,7 @@ def advance(ctx: Ctx, session_id: uuid.UUID, move: schemas.SessionAdvance) -> sc
     return _session_view(ctx, row)
 
 
-def answer(ctx: Ctx, session_id: uuid.UUID, sent: schemas.SessionAnswer) -> schemas.SessionView:
+def answer(ctx: Ctx, session_id: uuid.UUID, sent: schemas.SessionAnswer) -> schemas.StudySessionView:
     row = find_mine(ctx, StudySession, session_id, lock=True)
     plain = PracticeAnswer(**sent.model_dump(exclude={"expected_step"}))
     if row.status == "active" and row.step == "analysis" and row.state.get("last_key") == sent.idempotency_key:
@@ -719,7 +721,7 @@ def _current_question(row: StudySession) -> uuid.UUID:
     return uuid.UUID(questions[index % len(questions)])
 
 
-def pause_session(ctx: Ctx, session_id: uuid.UUID) -> schemas.SessionView:
+def pause_session(ctx: Ctx, session_id: uuid.UUID) -> schemas.StudySessionView:
     row = find_mine(ctx, StudySession, session_id, lock=True)
     if row.status == "active":
         _tick(ctx, row)
@@ -730,7 +732,7 @@ def pause_session(ctx: Ctx, session_id: uuid.UUID) -> schemas.SessionView:
     return _session_view(ctx, row)
 
 
-def resume_session(ctx: Ctx, session_id: uuid.UUID) -> schemas.SessionView:
+def resume_session(ctx: Ctx, session_id: uuid.UUID) -> schemas.StudySessionView:
     row = find_mine(ctx, StudySession, session_id, lock=True)
     if row.status == "paused":
         row.status, row.resumed_at = "active", ctx.now
@@ -758,12 +760,13 @@ def _links(ctx: Ctx, concept_id: uuid.UUID) -> list[ConceptLink]:
 def _explanation(ctx: Ctx, row: StudySession) -> ExplanationView | None:
     available = {item.variant: item for item in reversed(academic.explanations(ctx, row.concept_id)) if item.published}
     if row.step == "reteach":
-        wanted = RETEACH[(row.state["loops"] - 1) % len(RETEACH) :] + RETEACH
+        order = ("analogy", "alternate", "mnemonic") if row.state["explanation"] == "analogy" else RETEACH
+        wanted = order[(row.state["loops"] - 1) % len(order) :] + order
         return next((available[name] for name in wanted if name in available), available.get("primary"))
     return available.get("primary")
 
 
-def _session_view(ctx: Ctx, row: StudySession) -> schemas.SessionView:
+def _session_view(ctx: Ctx, row: StudySession) -> schemas.StudySessionView:
     mode, step = cast(machine.Mode, row.mode), cast(machine.Step, row.step)
     rules = machine.MODES[mode]
     concept = academic.concept(ctx, row.concept_id)
@@ -788,7 +791,7 @@ def _session_view(ctx: Ctx, row: StudySession) -> schemas.SessionView:
             before=cast(State, row.state["before"]),
             after=concept_mastery(ctx, concept.id),
         )
-    return schemas.SessionView(
+    return schemas.StudySessionView(
         id=row.id,
         concept=concept,
         subject_title=academic.subject_titles(ctx)[row.subject_id],
@@ -910,7 +913,7 @@ def activity(ctx: Ctx, learner_ids: Iterable[uuid.UUID], since: datetime) -> dic
                 StudySession.started_at >= since,
             )
             .group_by(StudySession.learner_id)
-        ).tuples()
+        ).all()
     )
     return {
         who: LearnerActivity(
@@ -922,6 +925,34 @@ def activity(ctx: Ctx, learner_ids: Iterable[uuid.UUID], since: datetime) -> dic
         )
         for who in ids
     }
+
+
+def correct_by_learner(
+    ctx: Ctx, learner_ids: Iterable[uuid.UUID], concept_id: uuid.UUID, since: datetime
+) -> dict[uuid.UUID, int]:
+    rows = ctx.db.execute(
+        select(RecallAttempt.learner_id, func.count())
+        .where(
+            RecallAttempt.tenant_id == ctx.tenant_id,
+            RecallAttempt.learner_id.in_(set(learner_ids)),
+            RecallAttempt.concept_id == concept_id,
+            RecallAttempt.result == "correct",
+            RecallAttempt.at >= since,
+        )
+        .group_by(RecallAttempt.learner_id)
+    )
+    return dict(rows.all())
+
+
+def answer_times(ctx: Ctx, learner_ids: Iterable[uuid.UUID], since: datetime) -> list[tuple[uuid.UUID, datetime]]:
+    rows = ctx.db.execute(
+        select(RecallAttempt.learner_id, RecallAttempt.at).where(
+            RecallAttempt.tenant_id == ctx.tenant_id,
+            RecallAttempt.learner_id.in_(set(learner_ids)),
+            RecallAttempt.at >= since,
+        )
+    )
+    return [(who, at) for who, at in rows]
 
 
 def correct_total(ctx: Ctx) -> int:

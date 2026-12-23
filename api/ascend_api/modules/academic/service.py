@@ -8,12 +8,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import cast
 
-from sqlalchemy import func, or_, select
+from pydantic import TypeAdapter
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import InstrumentedAttribute
 
 from ascend_api.core import audit
 from ascend_api.core.context import Ctx
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, Issue, refusal
 from ascend_api.core.query import find, within
 from ascend_api.core.shared import Title
 from ascend_api.core.text import normalize
@@ -21,7 +23,10 @@ from ascend_api.modules.identity import service as identity
 from ascend_api.modules.materials import service as materials
 
 from . import schemas
+from .figures import Visual
 from .models import Chapter, Concept, ConceptEdge, Explanation, Subject
+
+VISUAL: TypeAdapter[Visual] = TypeAdapter(Visual)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,7 +59,7 @@ def subjects(ctx: Ctx) -> list[schemas.SubjectView]:
             select(Concept.subject_id, func.count())
             .where(Concept.tenant_id == ctx.tenant_id)
             .group_by(Concept.subject_id)
-        ).tuples()
+        ).all()
     )
     documents = materials.subject_counts(ctx)
     return [
@@ -135,8 +140,12 @@ def prerequisites(ctx: Ctx, concept_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
-def visual(ctx: Ctx, concept_id: uuid.UUID) -> dict[str, object] | None:
-    return find(ctx, Concept, concept_id).visual
+def _figure(value: dict[str, object] | None) -> Visual | None:
+    return VISUAL.validate_python(value) if value else None
+
+
+def visual(ctx: Ctx, concept_id: uuid.UUID) -> Visual | None:
+    return _figure(find(ctx, Concept, concept_id).visual)
 
 
 def concepts_with_visual(ctx: Ctx) -> list[uuid.UUID]:
@@ -186,7 +195,7 @@ def detail(ctx: Ctx, concept_id: uuid.UUID) -> schemas.ConceptDetail:
         **brief(row).model_dump(),
         chapter_title=Title(ar=chapter.title_ar, en=chapter.title_en),
         summary=row.summary_ar,
-        visual=row.visual,
+        visual=_figure(row.visual),
         explanations=explanations(ctx, concept_id),
         prerequisites=groups["prerequisites"],
         unlocks=groups["unlocks"],
@@ -208,6 +217,99 @@ def find_concepts(ctx: Ctx, words: str, limit: int = 8) -> list[schemas.ConceptB
 
 
 # ------------------------------------------------------------------ authoring
+def _flush(ctx: Ctx, field: str) -> None:
+    try:
+        ctx.db.flush()
+    except IntegrityError as error:
+        raise ApiError("invalid_request", details=[Issue(field=field, code="unknown")]) from error
+
+
+def _next(ctx: Ctx, column: InstrumentedAttribute[int], owner: ColumnElement[bool]) -> int:
+    return 1 + (ctx.db.scalar(select(func.max(column)).where(owner)) or 0)
+
+
+def add_chapter(ctx: Ctx, subject_id: uuid.UUID, new: schemas.ChapterSave) -> schemas.SubjectOutline:
+    find(ctx, Subject, subject_id)
+    order = _next(ctx, Chapter.sort_order, (Chapter.tenant_id == ctx.tenant_id) & (Chapter.subject_id == subject_id))
+    row = Chapter(tenant_id=ctx.tenant_id, id=uuid.uuid4(), subject_id=subject_id, sort_order=order, **new.model_dump())
+    ctx.db.add(row)
+    ctx.db.flush()
+    audit.record(ctx, "chapter.added", target=("chapter", row.id))
+    return outline(ctx, subject_id)
+
+
+def edit_chapter(ctx: Ctx, chapter_id: uuid.UUID, change: schemas.ChapterSave) -> schemas.SubjectOutline:
+    row = find(ctx, Chapter, chapter_id)
+    row.title_ar, row.title_en = change.title_ar, change.title_en
+    ctx.db.flush()
+    audit.record(ctx, "chapter.updated", target=("chapter", row.id))
+    return outline(ctx, row.subject_id)
+
+
+def save_concept(ctx: Ctx, new: schemas.ConceptSave, concept_id: uuid.UUID | None = None) -> schemas.ConceptDetail:
+    chapter = find(ctx, Chapter, new.chapter_id)
+    if concept_id:
+        row = find(ctx, Concept, concept_id)
+        if row.subject_id != chapter.subject_id:  # evidence is filed by subject, so a concept never changes subject
+            raise ApiError("invalid_request", details=[Issue(field="chapter_id", code="other_subject")])
+    else:
+        order = _next(
+            ctx, Concept.sort_order, (Concept.tenant_id == ctx.tenant_id) & (Concept.chapter_id == chapter.id)
+        )
+        row = Concept(
+            tenant_id=ctx.tenant_id,
+            id=uuid.uuid4(),
+            subject_id=chapter.subject_id,
+            code=f"c-{uuid.uuid4().hex[:12]}",
+            sort_order=order,
+            synthetic=False,
+        )
+        ctx.db.add(row)
+    row.summary_ar = new.summary
+    row.visual = new.visual.model_dump(mode="json", exclude_none=True) if new.visual else None
+    for name in ("chapter_id", "title_ar", "title_en", "difficulty", "importance", "minutes", "lab_id", "lab_scenario"):
+        setattr(row, name, getattr(new, name))
+    ctx.db.flush()
+    audit.record(ctx, "concept.updated" if concept_id else "concept.added", target=("concept", row.id))
+    return detail(ctx, row.id)
+
+
+def replace_links(ctx: Ctx, concept_id: uuid.UUID, links: schemas.ConceptLinks) -> schemas.ConceptDetail:
+    """Replaces what this concept needs and relates to. A circle of prerequisites would lock every concept in it."""
+    find(ctx, Concept, concept_id)
+    wanted = [(item, "prerequisite") for item in links.prerequisites] + [(item, "related") for item in links.related]
+    ids = [item.concept_id for item, _ in wanted]
+    if concept_id in ids or len(set(ids)) != len(ids):
+        raise ApiError("invalid_request", details=[Issue(field="links", code="duplicate")])
+    known = edges(ctx)
+    unlocks: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+    for edge in known:
+        if edge.kind == "prerequisite" and edge.to_id != concept_id:
+            unlocks[edge.from_id].add(edge.to_id)
+    reached, queue = {concept_id}, [concept_id]
+    while queue:
+        fresh = unlocks[queue.pop()] - reached
+        reached |= fresh
+        queue += fresh
+    if reached & {item.concept_id for item in links.prerequisites}:
+        raise ApiError("invalid_request", details=[Issue(field="prerequisites", code="circular")])
+    ctx.db.execute(delete(ConceptEdge).where(ConceptEdge.tenant_id == ctx.tenant_id, ConceptEdge.to_id == concept_id))
+    ctx.db.add_all(
+        ConceptEdge(
+            tenant_id=ctx.tenant_id,
+            id=uuid.uuid4(),
+            from_id=item.concept_id,
+            to_id=concept_id,
+            kind=kind,
+            reason_ar=item.reason,
+        )
+        for item, kind in wanted
+    )
+    _flush(ctx, "links")
+    audit.record(ctx, "concept.linked", target=("concept", concept_id), links=len(wanted))
+    return detail(ctx, concept_id)
+
+
 def add_explanation(ctx: Ctx, concept_id: uuid.UUID, draft: schemas.ExplanationDraft) -> schemas.ExplanationView:
     find(ctx, Concept, concept_id)
     row = Explanation(
@@ -223,7 +325,7 @@ def add_explanation(ctx: Ctx, concept_id: uuid.UUID, draft: schemas.ExplanationD
     try:
         ctx.db.flush()
     except IntegrityError as error:
-        raise ApiError("invalid_request") from error
+        raise refusal("variant", "conflict") from error
     audit.record(ctx, "explanation.added", target=("explanation", row.id), concept=str(concept_id))
     return next(item for item in explanations(ctx, concept_id) if item.id == row.id)
 

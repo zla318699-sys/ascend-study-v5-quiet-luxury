@@ -132,6 +132,22 @@ class Decision(DTO):
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
 
+class DecisionEntry(DTO):
+    """A past decision with the advice exactly as it was shown, reasons included."""
+
+    id: uuid.UUID
+    at: datetime
+    decision: Literal["accepted", "dismissed", "snoozed"]
+    note: str | None
+    quiet_until: datetime | None
+    advice: Recommendation
+
+
+class DecisionLog(DTO):
+    items: list[DecisionEntry]
+    next_cursor: str | None
+
+
 class RescueItem(DTO):
     concept_id: uuid.UUID
     title: Title

@@ -293,6 +293,10 @@ BEGIN
     EXECUTE format('GRANT SELECT, INSERT, UPDATE ON ascend.%I TO ascend_v5_runtime', t);
   END LOOP;
 
+  -- Links between concepts are replaced as a set; the concepts themselves are never deleted by the application.
+  EXECUTE format('CREATE POLICY staff_delete ON ascend.concept_edges FOR DELETE TO ascend_v5_runtime USING (%s AND (SELECT ascend.is_staff()))', tenant);
+  GRANT DELETE ON ascend.concept_edges TO ascend_v5_runtime;
+
   FOREACH t IN ARRAY ARRAY['exam_attempts', 'exam_answers', 'study_sessions', 'recall_attempts', 'mastery_states',
       'mistakes', 'review_items', 'review_logs', 'availability', 'exam_dates', 'plan_items', 'missions', 'achievements',
       'simulation_runs', 'simulation_events', 'strategy_profiles', 'recommendation_decisions'] LOOP

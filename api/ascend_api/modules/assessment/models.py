@@ -133,6 +133,8 @@ class ExamQuestion(TenantRow):
         exam_id="exams",
         question_id="questions",
     )
+    # A learner may create an exam but not read its questions back, so the insert must not ask for the new row.
+    __mapper_args__ = {"eager_defaults": False}  # noqa: RUF012
 
 
 class ExamAttempt(LearnerRow):

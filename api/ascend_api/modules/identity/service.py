@@ -9,16 +9,16 @@ from datetime import date, datetime, timedelta
 from typing import cast
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, text, tuple_, update
+from sqlalchemy import func, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ascend_api.core import audit
-from ascend_api.core.context import AppState, Ctx, Role, Signed
+from ascend_api.core.context import STAFF, AppState, Ctx, Role, Signed
 from ascend_api.core.db import transaction
 from ascend_api.core.guard import rate_limit
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, refusal
 from ascend_api.core.security import MIN_PASSWORD, hash_password, new_token, token_hash, verify_password
 
 from . import schemas
@@ -128,9 +128,9 @@ def decode_cursor(cursor: str, size: int) -> list[str]:
     try:
         parts = base64.urlsafe_b64decode(cursor.encode()).decode().split("\x1f")
     except ValueError as error:
-        raise ApiError("invalid_request") from error
+        raise refusal("cursor", "unknown_cursor") from error
     if len(parts) != size:
-        raise ApiError("invalid_request")
+        raise refusal("cursor", "unknown_cursor")
     return parts
 
 
@@ -144,7 +144,7 @@ def list_members(ctx: Ctx, role: Role | None, cursor: str | None, limit: int) ->
         try:
             query = query.where(tuple_(Membership.display_name, Membership.id) > (name, uuid.UUID(last)))
         except ValueError as error:
-            raise ApiError("invalid_request") from error
+            raise refusal("cursor", "unknown_cursor") from error
     rows = ctx.db.scalars(query.order_by(Membership.display_name, Membership.id).limit(limit + 1)).all()
     page, more = rows[:limit], len(rows) > limit
     return schemas.MemberPage(
@@ -178,6 +178,26 @@ def members_with_role(ctx: Ctx, ids: set[uuid.UUID], role: Role) -> set[uuid.UUI
             )
         )
     )
+
+
+def active_members(ctx: Ctx, role: Role) -> set[uuid.UUID]:
+    query = select(Membership.id).where(
+        Membership.tenant_id == ctx.tenant_id, Membership.role == role, Membership.status == "active"
+    )
+    return set(ctx.db.scalars(query))
+
+
+def head_count(ctx: Ctx) -> dict[Role, tuple[int, int]]:
+    """role → (active, suspended)."""
+    active = func.count().filter(Membership.status == "active")
+    rows = ctx.db.execute(
+        select(Membership.role, active, func.count() - active)
+        .where(Membership.tenant_id == ctx.tenant_id)
+        .group_by(Membership.role)
+    )
+    found = {role: (on, off) for role, on, off in rows}
+    roles: tuple[Role, ...] = (*STAFF[::-1], "student")
+    return {role: found.get(role, (0, 0)) for role in roles}
 
 
 def add_member(ctx: Ctx, new: schemas.MemberCreate) -> schemas.MemberCreated:
@@ -249,7 +269,7 @@ def audit_page(ctx: Ctx, cursor: str | None, limit: int) -> schemas.AuditPage:
     if cursor:
         (last,) = decode_cursor(cursor, 1)
         if not last.isdigit():
-            raise ApiError("invalid_request")
+            raise refusal("cursor", "unknown_cursor")
         query = query.where(AuditEvent.id < int(last))
     rows = ctx.db.scalars(query.order_by(AuditEvent.id.desc()).limit(limit + 1)).all()
     page = rows[:limit]

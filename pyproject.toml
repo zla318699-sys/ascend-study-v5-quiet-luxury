@@ -46,8 +46,12 @@ select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003", "B008", "S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"api/tests/*" = ["S105", "S106", "S608", "S603", "S607"]
+"api/tests/*" = ["S105", "S106", "S608", "S603", "S607", "S311"]
 "scripts/*" = ["S603", "S607"]
+# Pydantic copies defaults for every instance; ruff only recognizes that on direct BaseModel subclasses.
+"api/ascend_api/seed/content.py" = ["RUF012"]
+# Seeded, repeatable demo behaviour. Nothing here protects anything.
+"api/ascend_api/seed/{demo,learner}.py" = ["S311"]
 
 [tool.mypy]
 python_version = "3.13"

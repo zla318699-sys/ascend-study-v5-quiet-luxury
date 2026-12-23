@@ -67,10 +67,12 @@ class Assignment(TenantRow):
     target: Mapped[int] = mapped_column(SmallInteger)
     due_at: Mapped[datetime]
     status: Mapped[str] = mapped_column(String(10))
+    published_at: Mapped[datetime | None]
 
     __table_args__ = refs(
         CheckConstraint("kind IN ('concept','exam','lab')", name="kind"),
         CheckConstraint("status IN ('draft','published','closed')", name="status"),
+        CheckConstraint("status = 'draft' OR published_at IS NOT NULL", name="published"),
         CheckConstraint(
             "(kind = 'concept' AND concept_id IS NOT NULL) OR (kind = 'exam' AND exam_id IS NOT NULL)"
             " OR (kind = 'lab' AND lab_id IS NOT NULL)",

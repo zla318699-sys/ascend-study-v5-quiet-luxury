@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from ascend_api.core.context import Ctx
 from ascend_api.core.events import ConceptCompleted, EvidenceRecorded, ExamGraded, LabCompleted, MasteryChanged
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, refusal
 from ascend_api.core.query import find_mine, mine, within
 from ascend_api.core.reasons import Reason, ReasonCode, why
 from ascend_api.modules.academic import service as academic
@@ -279,13 +279,13 @@ def edit_item(ctx: Ctx, item_id: uuid.UUID, change: schemas.PlanItemUpdate) -> s
     row = find_mine(ctx, PlanItem, item_id, lock=True)
     values = change.model_dump(exclude_unset=True)
     if any(value is None for value in values.values()):
-        raise ApiError("invalid_request")
+        raise refusal("item", "missing")
     if {"plan_on", "start_minute", "minutes"} & values.keys():
         values.setdefault("pinned", True)  # a slot the learner moved by hand survives the next rebuild
     for name, value in values.items():
         setattr(row, name, value)
     if row.start_minute + row.minutes > 1440 or (row.plan_on < identity.local_today(ctx) and "plan_on" in values):
-        raise ApiError("invalid_request")
+        raise refusal("start_minute", "outside_day")
     if "status" in values:
         row.completed_at = ctx.now if row.status == "done" else None
     overlap = mine(ctx, PlanItem).where(

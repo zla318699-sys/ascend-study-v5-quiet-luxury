@@ -23,7 +23,7 @@ def get_universe(ctx: Student) -> schemas.Universe:
 
 # ------------------------------------------------------------------ guided session
 @router.post("/sessions", operation_id="startSession", status_code=201)
-def start_session(body: schemas.SessionStart, ctx: Student) -> schemas.SessionView:
+def start_session(body: schemas.SessionStart, ctx: Student) -> schemas.StudySessionView:
     return service.start_session(ctx, body)
 
 
@@ -38,27 +38,27 @@ def get_current_session(ctx: Student) -> schemas.CurrentSession:
 
 
 @router.get("/sessions/{session_id}", operation_id="getStudySession")
-def get_study_session(session_id: Id, ctx: Student) -> schemas.SessionView:
+def get_study_session(session_id: Id, ctx: Student) -> schemas.StudySessionView:
     return service.session_view(ctx, session_id)
 
 
 @router.post("/sessions/{session_id}/advance", operation_id="advanceSession")
-def advance_session(session_id: Id, body: schemas.SessionAdvance, ctx: Student) -> schemas.SessionView:
+def advance_session(session_id: Id, body: schemas.SessionAdvance, ctx: Student) -> schemas.StudySessionView:
     return service.advance(ctx, session_id, body)
 
 
 @router.post("/sessions/{session_id}/answers", operation_id="answerSession")
-def answer_session(session_id: Id, body: schemas.SessionAnswer, ctx: Student) -> schemas.SessionView:
+def answer_session(session_id: Id, body: schemas.SessionAnswer, ctx: Student) -> schemas.StudySessionView:
     return service.answer(ctx, session_id, body)
 
 
 @router.post("/sessions/{session_id}/pause", operation_id="pauseSession")
-def pause_session(session_id: Id, ctx: Student) -> schemas.SessionView:
+def pause_session(session_id: Id, ctx: Student) -> schemas.StudySessionView:
     return service.pause_session(ctx, session_id)
 
 
 @router.post("/sessions/{session_id}/resume", operation_id="resumeSession")
-def resume_session(session_id: Id, ctx: Student) -> schemas.SessionView:
+def resume_session(session_id: Id, ctx: Student) -> schemas.StudySessionView:
     return service.resume_session(ctx, session_id)
 
 

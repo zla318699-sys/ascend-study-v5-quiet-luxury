@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any, cast
 
@@ -16,7 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from ascend_api.core.config import ROOT
 from ascend_api.core.context import Ctx
 from ascend_api.core.events import LabCompleted
-from ascend_api.core.http import ApiError
+from ascend_api.core.http import ApiError, refusal
 from ascend_api.core.query import find_mine, mine
 
 from . import schemas
@@ -43,7 +44,7 @@ def labs(ctx: Ctx) -> list[schemas.LabView]:
         .where(SimulationRun.tenant_id == ctx.tenant_id, SimulationRun.learner_id == ctx.member_id)
         .group_by(SimulationRun.lab_id, SimulationRun.scenario_id)
     )
-    for lab_id, scenario, at, finished in rows.tuples():
+    for lab_id, scenario, at, finished in rows:
         last[lab_id] = max(at, last.get(lab_id, at))
         if finished:
             done.setdefault(lab_id, set()).add(scenario)
@@ -56,6 +57,25 @@ def labs(ctx: Ctx) -> list[schemas.LabView]:
         )
         for lab_id, scenarios in CATALOG.items()
     ]
+
+
+def finished_scenarios(
+    ctx: Ctx, learner_ids: Iterable[uuid.UUID], lab_id: str, since: datetime
+) -> dict[uuid.UUID, int]:
+    """learner → how many different scenarios of this lab they finished with at least one prediction."""
+    rows = ctx.db.execute(
+        select(SimulationRun.learner_id, func.count(SimulationRun.scenario_id.distinct()))
+        .where(
+            SimulationRun.tenant_id == ctx.tenant_id,
+            SimulationRun.learner_id.in_(set(learner_ids)),
+            SimulationRun.lab_id == lab_id,
+            SimulationRun.status == "completed",
+            SimulationRun.predictions_total > 0,
+            SimulationRun.started_at >= since,
+        )
+        .group_by(SimulationRun.learner_id)
+    )
+    return dict(rows.all())
 
 
 def start(ctx: Ctx, new: schemas.RunStart) -> schemas.RunView:
@@ -87,7 +107,7 @@ def append(ctx: Ctx, run_id: uuid.UUID, batch: schemas.RunEvents) -> schemas.Run
         select(func.count()).where(SimulationEvent.tenant_id == ctx.tenant_id, SimulationEvent.run_id == run_id)
     )
     if (stored or 0) + len(batch.events) > MAX_EVENTS:
-        raise ApiError("invalid_request")
+        raise refusal("events", "too_many")
     ctx.db.execute(
         insert(SimulationEvent)
         .values(
@@ -119,7 +139,10 @@ def complete(ctx: Ctx, run_id: uuid.UUID) -> schemas.RunView:
     row = find_mine(ctx, SimulationRun, run_id, lock=True)
     if row.status == "completed":
         return _view(row)
-    predictions = [event.payload.get("correct") is True for event in _events(ctx, run_id) if event.kind == "prediction"]
+    events = _events(ctx, run_id)
+    if [event.sequence for event in events] != list(range(len(events))):  # part of the run never arrived
+        raise ApiError("conflict")
+    predictions = [event.payload.get("correct") is True for event in events if event.kind == "prediction"]
     row.predictions_total, row.predictions_correct = len(predictions), sum(predictions)
     row.status, row.completed_at = "completed", ctx.now
     ctx.db.flush()

@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ascend_api.core import audit
 from ascend_api.core.context import Ctx
-from ascend_api.core.http import ApiError, Issue
+from ascend_api.core.http import ApiError, Issue, refusal
 from ascend_api.core.query import find, find_mine, mine, within
 from ascend_api.core.shared import Source
 from ascend_api.core.text import normalize, search_text, stem, tokens
@@ -225,6 +225,15 @@ def notes(
     return [_note(row) for row in rows[:limit]], len(rows) > limit
 
 
+def find_notes(ctx: Ctx, words: str, limit: int) -> list[schemas.NoteView]:
+    """The learner's own notes that contain every word. Notes are short and few, so this reads them directly."""
+    wanted = set(tokens(words))
+    if not wanted:
+        return []
+    rows = ctx.db.scalars(mine(ctx, Note).order_by(Note.updated_at.desc()).limit(500))
+    return [_note(row) for row in rows if wanted <= set(tokens(row.body))][:limit]
+
+
 def add_note(ctx: Ctx, new: schemas.NoteCreate) -> schemas.NoteView:
     if new.document_id:
         find(ctx, Document, new.document_id)
@@ -240,7 +249,7 @@ def add_note(ctx: Ctx, new: schemas.NoteCreate) -> schemas.NoteView:
     try:
         ctx.db.flush()
     except IntegrityError as error:  # a subject or concept that does not exist in this tenant
-        raise ApiError("invalid_request") from error
+        raise refusal("concept_id" if new.concept_id else "subject_id", "unknown_reference") from error
     return _note(row)
 
 
@@ -388,7 +397,7 @@ def edit_document(ctx: Ctx, document_id: uuid.UUID, change: schemas.DocumentUpda
         if paired.kind != "exam" or values.get("kind", row.kind) != "exam_solution":
             raise ApiError("invalid_request", details=[Issue(field="paired_document_id", code="pairing")])
     if any(value is None for name, value in values.items() if name in {"title", "kind", "visibility"}):
-        raise ApiError("invalid_request")
+        raise refusal("title", "missing")
     if values:
         ctx.db.execute(
             update(Document)

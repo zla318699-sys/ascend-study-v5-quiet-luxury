@@ -1,0 +1,296 @@
+code = "windows-systems"
+title_ar = "نظم التشغيل"
+title_en = "Windows Systems"
+summary = "نظام التشغيل بيوزّع المعالج والذاكرة والملفات، وبيحرس مين يقدر يعمل إيه."
+lab = "system"
+
+[[chapter]]
+title_ar = "النواة والعمليات"
+title_en = "Kernel and processes"
+
+[[chapter.concept]]
+code = "os-kernel"
+title_ar = "دور نظام التشغيل والنواة"
+title_en = "The OS and its kernel"
+summary = "وسيط بين البرامج والأجهزة، وليه منطقة محمية محدش يدخلها غير بإذن."
+difficulty = 2
+importance = 4
+minutes = 15
+primary = """
+نظام التشغيل بيعمل أربع حاجات كبيرة: بيدير العمليات، والذاكرة، والملفات، والأجهزة.
+قلبه اسمه النواة (Kernel)، وبتشتغل في وضع محمي (Kernel Mode) تقدر فيه تكلم الأجهزة مباشرة.
+البرامج العادية بتشتغل في وضع المستخدم (User Mode)، وممنوعة من الأجهزة. لو برنامج عايز يقرا ملف، بيطلب من النواة عن طريق استدعاء نظام (System Call).
+الفصل ده معناه إن برنامج لو وقع، غالبًا بيقع لوحده. لكن لو تعريف جهاز شغال في وضع النواة وقع، النظام كله ممكن يقف بشاشة زرقا.
+"""
+alternate = """
+البرنامج بيطلب، والنواة بتنفّذ. مفيش برنامج بيلمس الهارد بنفسه.
+"""
+analogy = "بنك: العميل بيملا طلب ويقف قدام الشباك، والموظف بس هو اللي بيدخل الخزنة."
+mnemonic = "برنامج يطلب، نواة تنفّذ."
+
+[chapter.concept.visual]
+kind = "layers"
+title = "من البرنامج للجهاز"
+items = [
+  { id = "app", label = "برامج المستخدم", note = "User Mode: ممنوعة من الأجهزة." },
+  { id = "calls", label = "استدعاءات النظام", note = "الشباك اللي بتطلب منه." },
+  { id = "kernel", label = "النواة والتعريفات", note = "Kernel Mode: صلاحيات كاملة." },
+  { id = "hardware", label = "الأجهزة", note = "معالج، ذاكرة، قرص، كروت." },
+]
+steps = [
+  { focus = ["app"], say = "برنامج عايز يفتح ملف." },
+  { focus = ["calls"], say = "بيطلب من النظام باستدعاء، ومش بيروح للقرص بنفسه." },
+  { focus = ["kernel"], say = "النواة بتتأكد من الصلاحيات وتكلم تعريف القرص." },
+  { focus = ["hardware"], say = "القرص بيرد، والبيانات بترجع بنفس الطريق." },
+]
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل مهمة بالجزء المسؤول عنها في نظام التشغيل."
+left = { process = "مين ياخد المعالج دلوقتي", memory = "كل برنامج مساحته فين", file = "ترتيب البيانات على القرص", device = "التعامل مع الطابعة" }
+right_side = { io = "إدارة الأجهزة", ps = "إدارة العمليات", fs = "إدارة الملفات", mm = "إدارة الذاكرة" }
+pairs = { process = "ps", memory = "mm", file = "fs", device = "io" }
+tags = { process = ["interpretation"], memory = ["interpretation"], file = ["interpretation"], device = ["interpretation"] }
+why = "دي الأدوار الأربعة الأساسية: العمليات والذاكرة والملفات والأجهزة."
+difficulty = 1
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "البرنامج العادي بيقدر يكلم القرص مباشرة من غير نظام التشغيل. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "call", label = "لازم يطلب من النواة باستدعاء نظام", any_of = ["النواه", "استدعاء", "system call", "kernel", "كيرنل", "يطلب", "بيطلب", "نظام التشغيل هو", "وضع المستخدم", "user mode"] }]
+tags = { value = ["misconception:apps-touch-hardware"], justification = ["interpretation"] }
+why = "البرامج في User Mode، والأجهزة متاحة للنواة بس. الطلب بيعدّي على System Call."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "ليه عطل في تعريف كارت الشاشة ممكن يوقف Windows كله، لكن عطل في الآلة الحاسبة لأ؟"
+options = { a = "لأن التعريف حجمه أكبر", b = "لأن التعريف ممكن يكون شغال في وضع النواة", c = "لأن الآلة الحاسبة مش برنامج", d = "لأن الشاشة أغلى" }
+right = ["b"]
+wrong = { a = ["interpretation"], c = ["interpretation"], d = ["interpretation"] }
+why = "اللي شغال في Kernel Mode بيشارك النواة صلاحياتها، فخطأه بيأثر على النظام كله. الآلة الحاسبة معزولة في User Mode."
+difficulty = 3
+seconds = 55
+
+[[chapter.concept]]
+code = "os-scheduling"
+title_ar = "العمليات والجدولة"
+title_en = "Processes and scheduling"
+summary = "المعالج بيقسّم وقته على البرامج بسرعة، فبتحس إن كله شغال مع بعض."
+difficulty = 3
+importance = 5
+minutes = 25
+lab = "system/scheduling"
+needs = [{ code = "os-kernel", why = "الجدولة شغل النواة." }]
+primary = """
+العملية (Process) برنامج شغال: ليه كود، ومساحة ذاكرة، وحالة.
+الحالات: جاهزة (Ready) مستنية المعالج، وشغالة (Running)، ومستنية (Waiting) حاجة زي قراءة ملف.
+المُجدوِل (Scheduler) بيختار مين يشتغل. FCFS: اللي جه الأول يخلص الأول. Round Robin: كل عملية تاخد شريحة وقت (Quantum) ثابتة وبعدها الدور ينتقل.
+Round Robin بيخلّي الاستجابة سريعة، بس لو الشريحة صغيرة جدًا، الوقت بيضيع في التبديل (Context Switch).
+"""
+alternate = """
+FCFS عادل في الترتيب، بس عملية طويلة ممكن تعطل الكل. Round Robin عادل في الوقت: كل واحد حتة صغيرة والدور يلف.
+"""
+analogy = "مدرّس وتلات طلبة: FCFS يعني يخلّص الأول كله وبعدين التاني. Round Robin يعني دقيقة لكل واحد والدور يلف."
+mnemonic = "جاهزة، شغالة، مستنية."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "Round Robin بشريحة 1"
+items = [
+  { id = "t1", label = "P1", note = "كان محتاج 3، باقي 2." },
+  { id = "t2", label = "P2", note = "كان محتاج 2، باقي 1." },
+  { id = "t3", label = "P3", note = "كان محتاج 1، خلص." },
+  { id = "t4", label = "P1", note = "باقي 1." },
+  { id = "t5", label = "P2", note = "خلص." },
+  { id = "t6", label = "P1", note = "خلص." },
+]
+steps = [
+  { focus = ["t1", "t2", "t3"], say = "أول لفة: كل عملية خدت شريحة واحدة. P3 خلصت لأنها محتاجة واحدة بس." },
+  { focus = ["t4", "t5"], say = "تاني لفة: P1 وP2 بس. P2 خلصت." },
+  { focus = ["t6"], say = "P1 خدت آخر شريحة. اللي بدأ الأول خلص الأخير." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "تلات عمليات وصلوا مع بعض بالترتيب: P1 محتاجة 3 وحدات، وP2 محتاجة 2، وP3 محتاجة 1. الجدولة Round Robin وشريحة الوقت 1. مين هتخلص الأول؟"
+lab = "system/scheduling"
+options = { p1 = "P1", p2 = "P2", p3 = "P3", same = "كلهم مع بعض" }
+right = ["p3"]
+wrong = { p1 = ["confusion:fcfs-vs-rr"], p2 = ["execution"], same = ["misconception:cpu-runs-all-at-once"] }
+why = "بعد أول لفة P3 خدت الوحدة الوحيدة اللي محتاجاها وخلصت عند الوقت 3."
+hint = "كل عملية بتاخد وحدة واحدة وبعدها الدور ينتقل."
+difficulty = 3
+seconds = 70
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "عملية طلبت قراءة ملف من القرص ومستنية الرد. حالتها إيه؟"
+options = { a = "Running", b = "Ready", c = "Waiting", d = "Terminated" }
+right = ["c"]
+wrong = { a = ["confusion:ready-vs-waiting"], b = ["confusion:ready-vs-waiting"], d = ["interpretation"] }
+why = "مستنية حدث (رد القرص)، فحتى لو المعالج فاضي مش هتقدر تشتغل. Ready معناها مش مستنية غير المعالج."
+difficulty = 2
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "إيه اللي يحصل لو شريحة الوقت في Round Robin صغيرة جدًا؟"
+min_words = 4
+ideas = [{ id = "switch", label = "الوقت بيضيع في التبديل بين العمليات", any_of = ["تبديل", "التبديل", "context switch", "switch", "نقل بين", "ينقل بين", "التنقل", "overhead"] }]
+model = "المعالج هيقضي وقت كبير في التبديل بين العمليات Context Switch بدل الشغل الفعلي."
+tags = { switch = ["application"] }
+why = "كل تبديل محتاج حفظ حالة عملية وتحميل التانية. لو الشريحة قريبة من وقت التبديل، نص المجهود بيضيع."
+difficulty = 3
+seconds = 90
+
+[[chapter]]
+title_ar = "الملفات والصلاحيات"
+title_en = "Files and permissions"
+
+[[chapter.concept]]
+code = "os-files"
+title_ar = "شجرة الملفات والمسارات"
+title_en = "File tree and paths"
+summary = "الملفات مترتبة في شجرة، والمسار هو الطريق من الجذر أو من مكانك."
+difficulty = 1
+importance = 4
+minutes = 15
+lab = "system/file-tree"
+needs = [{ code = "os-kernel", why = "إدارة الملفات واحدة من مهام النظام." }]
+primary = """
+القسم (Volume) ليه جذر زي C:\\، ومنه بتتفرع مجلدات وملفات.
+المسار المطلق (Absolute) بيبدأ من الجذر: C:\\Users\\Sara\\Docs\\cv.docx.
+المسار النسبي (Relative) بيبدأ من المجلد اللي انت فيه: Docs\\cv.docx.
+نقطة واحدة معناها المجلد الحالي، ونقطتين معناها المجلد اللي فوقه.
+نقل ملف جوه نفس القسم سريع مهما كان حجمه، لأن اللي بيتغيّر مكانه في الفهرس بس. لكن لو لقسم تاني، البيانات نفسها بتتنسخ.
+"""
+alternate = """
+المطلق عنوان كامل بالمدينة والشارع. النسبي: تاني باب على اليمين من مكانك.
+كل نقطتين بترجّعك درجة لفوق في الشجرة.
+"""
+analogy = "شجرة عيلة: الجد هو الجذر، والنقطتين معناها ارجع للأب."
+mnemonic = "نقطتين يعني اطلع درجة."
+
+[chapter.concept.visual]
+kind = "tree"
+title = "من Docs لـ a.png"
+items = [
+  { id = "c", label = "C:\\" },
+  { id = "users", label = "Users", parent = "c" },
+  { id = "sara", label = "Sara", parent = "users", note = "النقطتين جابونا هنا" },
+  { id = "docs", label = "Docs", parent = "sara", tone = "key", note = "انت هنا" },
+  { id = "pictures", label = "Pictures", parent = "sara" },
+  { id = "a", label = "a.png", parent = "pictures", tone = "good" },
+]
+steps = [
+  { focus = ["docs"], say = "انت واقف في Docs، والمسار هو ..\\Pictures\\a.png" },
+  { focus = ["sara"], say = "النقطتين: اطلع درجة لـ Sara." },
+  { focus = ["pictures"], say = "انزل لـ Pictures." },
+  { focus = ["a"], say = "ووصلت لـ a.png. المسار المطلق: C:\\Users\\Sara\\Pictures\\a.png" },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "انت في C:\\Users\\Sara\\Docs. المسار ..\\Pictures\\a.png بيوصّل لفين؟"
+options = { a = "C:\\Users\\Sara\\Docs\\Pictures\\a.png", b = "C:\\Users\\Sara\\Pictures\\a.png", c = "C:\\Pictures\\a.png", d = "C:\\Users\\Pictures\\a.png" }
+right = ["b"]
+wrong = { a = ["misconception:dotdot-ignored"], c = ["misconception:dotdot-to-root"], d = ["execution"] }
+why = "النقطتين رجّعوك من Docs لـ Sara، وبعدها دخلت Pictures."
+hint = "اطلع درجة واحدة بس من مكانك."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "نقل ملف حجمه 20 جيجا من مجلد لمجلد على نفس القسم بياخد ثواني. صح ولا غلط، وليه؟"
+value = true
+because = [{ id = "index", label = "البيانات ما بتتحركش، الفهرس بس بيتغيّر", any_of = ["الفهرس", "المسار بس", "المكان بس", "مش بتتنسخ", "ما بتتنسخش", "مابتتنسخش", "العنوان بس", "نفس القسم", "البيانات مكانها", "index"] }]
+tags = { value = ["misconception:move-copies-data"], justification = ["interpretation"] }
+why = "على نفس القسم، النظام بيعدّل سجل الملف في الفهرس بس. لقسم تاني لازم ينسخ الـ 20 جيجا كلها."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "cloze"
+prompt = "كمّل نوع كل مسار."
+text = "المسار C:\\Users\\Ali\\a.txt اسمه مسار [[first]]، والمسار ..\\a.txt اسمه مسار [[second]]."
+blanks = { first = ["مطلق", "المطلق", "كامل", "absolute"], second = ["نسبي", "النسبي", "relative"] }
+tags = { first = ["confusion:absolute-vs-relative"], second = ["confusion:absolute-vs-relative"] }
+why = "اللي بيبدأ من الجذر مطلق، واللي بيبدأ من مكانك نسبي."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept]]
+code = "os-permissions"
+title_ar = "صلاحيات NTFS"
+title_en = "NTFS permissions"
+summary = "مين يقدر يقرا أو يكتب، وإزاي الصلاحيات بتتجمّع وتتورّث."
+difficulty = 3
+importance = 5
+minutes = 20
+lab = "system/permissions"
+needs = [{ code = "os-files", why = "الصلاحيات بتتورّث من المجلد للي جواه." }]
+primary = """
+كل ملف ومجلد على NTFS ليه قايمة صلاحيات (ACL): مين، ومسموح له بإيه، وممنوع من إيه.
+لو المستخدم في كذا مجموعة، المسموح بيتجمّع: مجموعة بتدّيه قراءة ومجموعة بتدّيه كتابة، يبقى عنده الاتنين.
+المنع (Deny) أقوى من السماح (Allow) لو الاتنين في نفس المستوى.
+الصلاحيات بتتورّث من المجلد الأب. لكن الصلاحية المكتوبة على الملف نفسه (Explicit) بتتحسب قبل الموروثة (Inherited)، حتى لو الموروثة منع.
+لو مفيش أي سماح، النتيجة ممنوع.
+"""
+alternate = """
+رتّبهم كده: منع صريح، وبعده سماح صريح، وبعده منع موروث، وبعده سماح موروث. أول واحد ينطبق هو اللي يمشي. ولو مفيش، ممنوع.
+"""
+analogy = "دعوة على اسمك بتدخّلك حتى لو تعليمات المبنى العامة بتمنع. لكن لو مكتوب على الباب ده بالذات: فلان ممنوع، يبقى ممنوع."
+mnemonic = "الصريح قبل الموروث، والمنع قبل السماح."
+
+[chapter.concept.visual]
+kind = "layers"
+title = "ترتيب الحسم"
+items = [
+  { id = "deny", label = "منع صريح", note = "مكتوب على الملف نفسه." },
+  { id = "allow", label = "سماح صريح", note = "مكتوب على الملف نفسه." },
+  { id = "ideny", label = "منع موروث", note = "جاي من المجلد الأب." },
+  { id = "iallow", label = "سماح موروث", note = "جاي من المجلد الأب." },
+]
+steps = [
+  { focus = ["deny"], say = "بندوّر الأول على منع مكتوب على الملف نفسه. لو موجود، خلصنا: ممنوع." },
+  { focus = ["allow"], say = "لو مفيش، ندوّر على سماح على الملف نفسه." },
+  { focus = ["ideny"], say = "بعدها المنع الجاي من المجلد." },
+  { focus = ["iallow"], say = "وبعدها السماح الجاي من المجلد. ولو مفيش أي حاجة، ممنوع." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "سارة في مجموعة Teachers (سماح: قراءة وكتابة) وفي مجموعة Interns (منع: كتابة). الصلاحيات كلها على الملف نفسه. سارة تقدر تعمل إيه؟"
+lab = "system/permissions"
+options = { read = "تقرا بس", both = "تقرا وتكتب", none = "ولا حاجة", write = "تكتب بس" }
+right = ["read"]
+wrong = { both = ["misconception:allow-beats-deny"], none = ["misconception:deny-blocks-everything"], write = ["interpretation"] }
+why = "القراءة مسموحة ومحدش مانعها. الكتابة عليها سماح ومنع في نفس المستوى، والمنع هو اللي بيكسب."
+hint = "احسب كل صلاحية لوحدها."
+difficulty = 3
+seconds = 70
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "مستخدم في مجموعتين: الأولى سماح بالقراءة، والتانية سماح بالكتابة، ومفيش أي منع. عنده إيه؟"
+options = { a = "القراءة بس", b = "الكتابة بس", c = "الاتنين", d = "ولا واحدة لأنهم متعارضين" }
+right = ["c"]
+wrong = { a = ["misconception:first-group-only"], b = ["misconception:first-group-only"], d = ["misconception:first-group-only"] }
+why = "السماحات بتتجمّع من كل المجموعات. ومن غير منع، مفيش حاجة تشيل منهم."
+difficulty = 2
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "ملف عليه سماح صريح لعلي بالقراءة، والمجلد الأب عليه منع موروث لعلي. علي يقدر يقرا الملف. صح ولا غلط، وليه؟"
+value = true
+because = [{ id = "explicit", label = "الصريح بيتحسب قبل الموروث", any_of = ["الصريح", "صريح", "explicit", "علي الملف نفسه", "قبل الموروث", "اقوي من الموروث"] }]
+tags = { value = ["misconception:deny-always-wins"], justification = ["interpretation"] }
+why = "الترتيب: صريح قبل موروث. السماح الصريح على الملف اتحسب قبل المنع الموروث من المجلد."
+difficulty = 4
+seconds = 75

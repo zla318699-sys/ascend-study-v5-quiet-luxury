@@ -22,6 +22,7 @@ def build_engine(settings: Settings) -> Engine:
         max_overflow=settings.pool_size,
         pool_pre_ping=True,
         pool_recycle=1800,
+        hide_parameters=True,  # a failed statement must not write a learner's answer to the log
         connect_args={"application_name": "ascend-v5-api"},
     )
 

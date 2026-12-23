@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -35,7 +36,9 @@ from .core.logs import configure_logging
 from .core.static import WebApp
 from .modules.academic.router import router as academic_router
 from .modules.assessment.router import router as assessment_router
+from .modules.command.router import router as command_router
 from .modules.cortex.router import router as cortex_router
+from .modules.home.router import router as home_router
 from .modules.identity.router import router as identity_router
 from .modules.learning import service as learning
 from .modules.learning.router import router as learning_router
@@ -45,7 +48,9 @@ from .modules.memory.router import router as memory_router
 from .modules.planner import service as planner
 from .modules.planner.router import router as planner_router
 from .modules.simulation.router import router as simulation_router
+from .modules.studio.router import router as studio_router
 
+TITLE, VERSION = "ASCEND STUDY V5", "1.0.0"
 PREFIX = "/api/v1"
 ROUTERS = {
     "identity": identity_router,
@@ -57,6 +62,9 @@ ROUTERS = {
     "planner": planner_router,
     "simulation": simulation_router,
     "cortex": cortex_router,
+    "studio": studio_router,
+    "home": home_router,
+    "command": command_router,
 }
 ERRORS: dict[int | str, dict[str, object]] = {
     status: {"model": Problem, "description": text}
@@ -98,6 +106,13 @@ def build_bus() -> EventBus:
     return bus
 
 
+def contract() -> dict[str, Any]:
+    """The OpenAPI document, built without a database or any setting."""
+    app = FastAPI(title=TITLE, version=VERSION, generate_unique_id_function=lambda route: route.name)
+    app.include_router(build_api())
+    return app.openapi()
+
+
 def create_app(settings: Settings | None = None, clock: Callable[[], datetime] = system_clock) -> FastAPI:
     configure_logging()
     config = settings or get_settings()
@@ -111,8 +126,8 @@ def create_app(settings: Settings | None = None, clock: Callable[[], datetime] =
         engine.dispose()
 
     app = FastAPI(
-        title="ASCEND STUDY V5",
-        version="1.0.0",
+        title=TITLE,
+        version=VERSION,
         docs_url=None,
         redoc_url=None,
         openapi_url=None,

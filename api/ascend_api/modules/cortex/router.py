@@ -19,6 +19,13 @@ def get_cortex(ctx: Student) -> schemas.CortexView:
     return service.view(ctx)
 
 
+@router.get("/decisions", operation_id="listCortexDecisions")
+def list_decisions(
+    ctx: Student, cursor: str | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 30
+) -> schemas.DecisionLog:
+    return service.decisions(ctx, cursor, limit)
+
+
 @router.post("/decisions", operation_id="decideRecommendation", status_code=204)
 def decide_recommendation(body: schemas.Decision, ctx: Student) -> None:
     service.decide(ctx, body)
