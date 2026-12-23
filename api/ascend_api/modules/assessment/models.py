@@ -152,9 +152,7 @@ class ExamAttempt(LearnerRow):
 
     __table_args__ = refs(
         CheckConstraint("status IN ('in_progress','submitted','graded')", name="status"),
-        CheckConstraint(
-            "submitted_by IS NULL OR submitted_by IN ('learner','deadline')", name="submitted_by"
-        ),
+        CheckConstraint("submitted_by IS NULL OR submitted_by IN ('learner','deadline')", name="submitted_by"),
         CheckConstraint("deadline_at > started_at", name="deadline"),
         Index(None, "tenant_id", "learner_id", "status"),
         Index(
@@ -187,9 +185,7 @@ class ExamAnswer(LearnerRow):
 
     __table_args__ = refs(
         UniqueConstraint("tenant_id", "attempt_id", "question_id"),
-        CheckConstraint(
-            "result IS NULL OR result IN ('correct','partial','incorrect','needs_review')", name="result"
-        ),
+        CheckConstraint("result IS NULL OR result IN ('correct','partial','incorrect','needs_review')", name="result"),
         CheckConstraint("confidence IS NULL OR confidence BETWEEN 1 AND 3", name="confidence"),
         Index(None, "tenant_id", "learner_id", "question_id"),
         Index(None, "tenant_id", "result", postgresql_where="result = 'needs_review'"),

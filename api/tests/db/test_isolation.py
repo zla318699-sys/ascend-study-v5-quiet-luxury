@@ -92,9 +92,7 @@ def test_privileged_functions_pin_their_search_path_and_exclude_public(database:
         ).fetchall()
     assert len(functions) > 20
     for name, definer, config, acl in functions:
-        assert acl and not any(entry.startswith("=") for entry in acl.split(",")), (
-            f"PUBLIC can execute {name}"
-        )
+        assert acl and not any(entry.startswith("=") for entry in acl.split(",")), f"PUBLIC can execute {name}"
         if definer:
             assert config == ["search_path=pg_catalog, pg_temp"], name
 
@@ -106,9 +104,7 @@ def test_credentials_are_unreachable_for_the_application(app: psycopg.Connection
 
 
 @pytest.mark.parametrize("table", TENANT_TABLES)
-def test_without_context_nothing_is_visible(
-    app: psycopg.Connection, tenants: tuple[Rows, Rows], table: str
-) -> None:
+def test_without_context_nothing_is_visible(app: psycopg.Connection, tenants: tuple[Rows, Rows], table: str) -> None:
     assert count(app, table, tenants[0]["tenants"]["id"]) == 0
 
 
@@ -152,9 +148,7 @@ def test_a_row_cannot_reference_another_tenant(database: Database, tenants: tupl
 
 
 @pytest.mark.parametrize("table", LEARNER_TABLES)
-def test_a_classmate_sees_and_changes_nothing(
-    app: psycopg.Connection, tenants: tuple[Rows, Rows], table: str
-) -> None:
+def test_a_classmate_sees_and_changes_nothing(app: psycopg.Connection, tenants: tuple[Rows, Rows], table: str) -> None:
     rows = tenants[0]
     become(app, rows, "student", member=uuid.uuid4())
     assert count(app, table, rows["tenants"]["id"]) == 0

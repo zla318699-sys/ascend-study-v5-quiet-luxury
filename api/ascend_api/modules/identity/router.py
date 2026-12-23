@@ -24,9 +24,7 @@ def get_csrf(request: Request, response: Response, state: State) -> schemas.Csrf
         with transaction(state.sessions) as db:
             if enter(db, state, token) is None:
                 token = None
-                response.delete_cookie(
-                    SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="strict"
-                )
+                response.delete_cookie(SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="strict")
     return schemas.Csrf(csrf_token=start_csrf(response, state, token))
 
 

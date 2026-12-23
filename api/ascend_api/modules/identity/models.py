@@ -67,9 +67,7 @@ class AuthSession(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     token_hash: Mapped[bytes] = mapped_column(LargeBinary(32), unique=True)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey(f"{SCHEMA}.users.id", ondelete="CASCADE"), index=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(f"{SCHEMA}.users.id", ondelete="CASCADE"), index=True)
     active_tenant_id: Mapped[uuid.UUID | None]
     active_membership_id: Mapped[uuid.UUID | None]
     created_at: Mapped[datetime]
@@ -83,9 +81,7 @@ class UserSettings(Base):
     __tablename__ = "user_settings"
     rls = "custom"
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey(f"{SCHEMA}.users.id", ondelete="CASCADE"), primary_key=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(f"{SCHEMA}.users.id", ondelete="CASCADE"), primary_key=True)
     values: Mapped[dict[str, Any]]
     updated_at: Mapped[datetime] = mapped_column(server_default=NOW)
 
@@ -95,9 +91,7 @@ class AuditEvent(Base):
     rls = "custom"
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    tenant_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey(f"{SCHEMA}.tenants.id", ondelete="CASCADE")
-    )
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(f"{SCHEMA}.tenants.id", ondelete="CASCADE"))
     actor_user_id: Mapped[uuid.UUID | None]
     actor_membership_id: Mapped[uuid.UUID | None]
     action: Mapped[str] = mapped_column(String(60))

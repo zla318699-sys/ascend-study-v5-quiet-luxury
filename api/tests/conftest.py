@@ -148,9 +148,7 @@ class World:
             )
         return tenant_id
 
-    def person(
-        self, tenant_id: uuid.UUID, role: str = "student", *, name: str = "", signed_in: bool = True
-    ) -> Person:
+    def person(self, tenant_id: uuid.UUID, role: str = "student", *, name: str = "", signed_in: bool = True) -> Person:
         user_id, member_id = uuid.uuid4(), uuid.uuid4()
         identifier = f"{role}-{user_id.hex[:12]}@synthetic.test"
         with self.database.admin() as connection:

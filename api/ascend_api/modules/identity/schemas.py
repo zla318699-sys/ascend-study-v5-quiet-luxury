@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from itertools import pairwise
 from typing import Annotated, Any, Literal, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -151,8 +152,6 @@ class UserSettings(DTO):
     @field_validator("review_intervals")
     @classmethod
     def growing(cls, value: list[int]) -> list[int]:
-        if any(day < 1 or day > 180 for day in value) or any(
-            b <= a for a, b in zip(value, value[1:], strict=False)
-        ):
+        if any(day < 1 or day > 180 for day in value) or any(b <= a for a, b in pairwise(value)):
             raise ValueError("intervals must be growing whole days between 1 and 180")
         return value

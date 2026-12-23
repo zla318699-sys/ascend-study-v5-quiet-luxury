@@ -79,9 +79,7 @@ def _csrf_signature(key: bytes, nonce: str, session_token: str | None) -> bytes:
 def sign_claims(key: bytes, purpose: str, claims: dict[str, Any], now: datetime, ttl: timedelta) -> str:
     """Short-lived confirmation token, used so a consequential action runs only after the user confirms it."""
     body = _b64(
-        json.dumps(
-            {**claims, "exp": int((now + ttl).timestamp())}, sort_keys=True, ensure_ascii=False
-        ).encode()
+        json.dumps({**claims, "exp": int((now + ttl).timestamp())}, sort_keys=True, ensure_ascii=False).encode()
     )
     return f"{body}.{_b64(keyed_hash(key, 'claims', purpose, body))}"
 

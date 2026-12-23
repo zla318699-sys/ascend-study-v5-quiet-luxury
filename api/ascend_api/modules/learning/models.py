@@ -154,12 +154,8 @@ class Mistake(LearnerRow):
     __table_args__ = refs(
         UniqueConstraint("tenant_id", "learner_id", "question_id"),
         CheckConstraint("status IN ('suspected','confirmed','resolved')", name="status"),
-        CheckConstraint(
-            f"confirmed_kind IS NULL OR confirmed_kind IN {MISTAKE_KINDS}", name="confirmed_kind"
-        ),
-        CheckConstraint(
-            "status = 'suspected' OR confirmed_kind IS NOT NULL OR status = 'resolved'", name="confirm"
-        ),
+        CheckConstraint(f"confirmed_kind IS NULL OR confirmed_kind IN {MISTAKE_KINDS}", name="confirmed_kind"),
+        CheckConstraint("status = 'suspected' OR confirmed_kind IS NOT NULL OR status = 'resolved'", name="confirm"),
         Index(None, "tenant_id", "learner_id", "status"),
         learner_id="memberships",
         concept_id="concepts",

@@ -99,9 +99,7 @@ BY_STATUS = {
 class ApiError(HTTPException):
     """Raise by code. The client sees the localized message and never an internal detail."""
 
-    def __init__(
-        self, code: str, *, details: Sequence[Issue] = (), headers: Mapping[str, str] | None = None
-    ) -> None:
+    def __init__(self, code: str, *, details: Sequence[Issue] = (), headers: Mapping[str, str] | None = None) -> None:
         super().__init__(PROBLEMS[code][0], code, dict(headers) if headers else None)
         self.code = code
         self.issues = list(details)
@@ -116,9 +114,7 @@ def problem_response(
 ) -> JSONResponse:
     status, arabic, english = PROBLEMS[code]
     message = english if prefers_english(request) else arabic
-    allowed = {
-        key: value for key, value in (headers or {}).items() if key.lower() in {"allow", "retry-after"}
-    }
+    allowed = {key: value for key, value in (headers or {}).items() if key.lower() in {"allow", "retry-after"}}
     body = Problem(code=code, message=message, details=list(details)).model_dump()
     return JSONResponse(body, status, {**API_HEADERS, **allowed})
 

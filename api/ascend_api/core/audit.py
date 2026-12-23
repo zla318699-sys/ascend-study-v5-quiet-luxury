@@ -13,9 +13,7 @@ from .context import Ctx
 from .logs import redact
 
 
-def record(
-    ctx: Ctx, action: str, *, target: tuple[str, uuid.UUID | str] | None = None, **details: Any
-) -> None:
+def record(ctx: Ctx, action: str, *, target: tuple[str, uuid.UUID | str] | None = None, **details: Any) -> None:
     ctx.db.execute(
         text(
             """

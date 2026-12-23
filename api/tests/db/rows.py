@@ -82,9 +82,7 @@ def value_for(column: Any) -> Any:
 def build(table: Table, tenant_id: uuid.UUID, rows: Rows) -> dict[str, Any]:
     targets = {}
     for constraint in table.foreign_key_constraints:
-        element = next(
-            e for e in constraint.elements if e.parent.name != "tenant_id" or len(constraint.elements) == 1
-        )
+        element = next(e for e in constraint.elements if e.parent.name != "tenant_id" or len(constraint.elements) == 1)
         targets[element.parent.name] = element.column.table.name
     row: dict[str, Any] = {}
     for column in table.columns:

@@ -31,9 +31,7 @@ def sign_in(state: AppState, login: schemas.Login, address: str) -> str:
     rate_limit(state, "login-address", address, limit=30, window=timedelta(minutes=15))
     rate_limit(state, "login-identifier", login.identifier, limit=8, window=timedelta(minutes=15))
     with transaction(state.sessions) as db:
-        row = db.execute(
-            text("SELECT * FROM ascend.auth_lookup(:id)"), {"id": login.identifier}
-        ).one_or_none()
+        row = db.execute(text("SELECT * FROM ascend.auth_lookup(:id)"), {"id": login.identifier}).one_or_none()
         db.rollback()
     valid = verify_password(row.password_hash if row else None, login.password.get_secret_value())
     token = new_token()
@@ -57,9 +55,7 @@ def sign_in(state: AppState, login: schemas.Login, address: str) -> str:
 
 
 def session_view(signed: Signed) -> schemas.SessionView:
-    rows = signed.db.execute(
-        text("SELECT * FROM ascend.auth_memberships(:token)"), {"token": token_hash(signed.token)}
-    )
+    rows = signed.db.execute(text("SELECT * FROM ascend.auth_memberships(:token)"), {"token": token_hash(signed.token)})
     who = signed.identity
     return schemas.SessionView(
         user_id=who.user_id,
@@ -91,9 +87,7 @@ def sign_out(signed: Signed) -> None:
 
 
 def change_password(signed: Signed, change: schemas.PasswordChange) -> str:
-    rate_limit(
-        signed.app, "password-change", str(signed.identity.user_id), limit=6, window=timedelta(minutes=15)
-    )
+    rate_limit(signed.app, "password-change", str(signed.identity.user_id), limit=6, window=timedelta(minutes=15))
     current = signed.db.execute(
         text("SELECT ascend.auth_password_hash(:token)"), {"token": token_hash(signed.token)}
     ).scalar_one()
@@ -225,9 +219,7 @@ def update_member(ctx: Ctx, member_id: uuid.UUID, change: schemas.MemberUpdate) 
     ).scalar_one_or_none()
     if changed is None:
         raise ApiError("forbidden")
-    ctx.db.execute(
-        text("SELECT ascend.auth_revoke_member(:member, :now)"), {"member": member_id, "now": ctx.now}
-    )
+    ctx.db.execute(text("SELECT ascend.auth_revoke_member(:member, :now)"), {"member": member_id, "now": ctx.now})
     ctx.db.refresh(member)
     audit.record(
         ctx,
@@ -290,16 +282,12 @@ def preferences(ctx: Ctx) -> schemas.UserSettings:
     return load_settings(ctx.db, ctx.user_id)
 
 
-def save_settings(
-    db: Session, user_id: uuid.UUID, value: schemas.UserSettings, now: datetime
-) -> schemas.UserSettings:
+def save_settings(db: Session, user_id: uuid.UUID, value: schemas.UserSettings, now: datetime) -> schemas.UserSettings:
     values = value.model_dump(mode="json")
     db.execute(
         insert(UserSettings)
         .values(user_id=user_id, values=values, updated_at=now)
-        .on_conflict_do_update(
-            index_elements=[UserSettings.user_id], set_={"values": values, "updated_at": now}
-        )
+        .on_conflict_do_update(index_elements=[UserSettings.user_id], set_={"values": values, "updated_at": now})
     )
     return value
 

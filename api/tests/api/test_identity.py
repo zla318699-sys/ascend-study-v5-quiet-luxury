@@ -17,9 +17,7 @@ def test_sign_in_sets_only_hardened_host_cookies(world: World) -> None:
     assert len(cookies) == 2
     for cookie in cookies:
         assert cookie.startswith("__Host-ascend-v5")
-        assert {"HttpOnly", "Secure", "Path=/", "SameSite=strict"} <= {
-            part.strip() for part in cookie.split(";")
-        }
+        assert {"HttpOnly", "Secure", "Path=/", "SameSite=strict"} <= {part.strip() for part in cookie.split(";")}
         assert "Domain" not in cookie
     session = person.get("/auth/session").json()
     assert session["active_membership_id"] == str(person.member_id)
@@ -170,10 +168,7 @@ def test_added_members_must_replace_the_temporary_password(world: World) -> None
     weak = member.post("/auth/password", {"current_password": temporary, "new_password": "short"})
     assert (weak.status_code, weak.json()["code"]) == (422, "weak_password")
     fresh = "a-much-better-password"
-    assert (
-        member.post("/auth/password", {"current_password": temporary, "new_password": fresh}).status_code
-        == 204
-    )
+    assert member.post("/auth/password", {"current_password": temporary, "new_password": fresh}).status_code == 204
     member.refresh()
     assert member.get("/auth/session").json()["must_change_password"] is False
 

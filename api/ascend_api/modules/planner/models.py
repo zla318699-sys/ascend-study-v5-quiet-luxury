@@ -22,9 +22,7 @@ class Availability(LearnerRow):
 
     __table_args__ = refs(
         CheckConstraint("weekday BETWEEN 0 AND 6", name="weekday"),
-        CheckConstraint(
-            "start_minute >= 0 AND end_minute <= 1440 AND end_minute > start_minute", name="range"
-        ),
+        CheckConstraint("start_minute >= 0 AND end_minute <= 1440 AND end_minute > start_minute", name="range"),
         CheckConstraint("kind IN ('study','work','sleep')", name="kind"),
         CheckConstraint("energy IN ('low','medium','high')", name="energy"),
         Index(None, "tenant_id", "learner_id", "weekday"),
@@ -113,9 +111,7 @@ class Achievement(LearnerRow):
 
     __table_args__ = refs(
         UniqueConstraint("tenant_id", "learner_id", "code"),
-        CheckConstraint(
-            "kind IN ('crystal','badge','milestone','record','collection','summit')", name="kind"
-        ),
+        CheckConstraint("kind IN ('crystal','badge','milestone','record','collection','summit')", name="kind"),
         learner_id="memberships",
         subject_id="subjects?",
         concept_id="concepts?",

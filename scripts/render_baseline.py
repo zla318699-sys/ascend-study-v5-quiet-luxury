@@ -17,9 +17,7 @@ TARGET = ROOT / "api" / "migrations" / "versions" / "0001_baseline.tables.sql"
 
 def main() -> None:
     dialect = postgresql.dialect()
-    parts = [
-        "-- Rendered by scripts/render_baseline.py, then frozen. Later changes go into new migrations.\n"
-    ]
+    parts = ["-- Rendered by scripts/render_baseline.py, then frozen. Later changes go into new migrations.\n"]
     for table in metadata.sorted_tables:
         parts.append(str(CreateTable(table).compile(dialect=dialect)).strip().replace(", \n", ",\n") + ";\n")
         for index in sorted(table.indexes, key=lambda item: str(item.name)):

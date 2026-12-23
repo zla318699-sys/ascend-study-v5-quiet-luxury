@@ -37,9 +37,7 @@ def connect(host: str, port: int, database: str, user: str, password: str) -> ps
     deadline = time.monotonic() + 60
     while True:
         try:
-            return psycopg.connect(
-                host=host, port=port, dbname=database, user=user, password=password, autocommit=True
-            )
+            return psycopg.connect(host=host, port=port, dbname=database, user=user, password=password, autocommit=True)
         except psycopg.OperationalError:
             if time.monotonic() > deadline:
                 raise
@@ -55,9 +53,7 @@ def provision(target: str) -> None:
     if not (app.host and app.port and app.password and migrator.password):
         raise SystemExit("The DSNs need a host, a port and passwords.")
     database, app_role, migrator_role = names
-    with connect(
-        app.host, app.port, database, f"ascend_v5_{target}_bootstrap", require(bootstrap_key)
-    ) as connection:
+    with connect(app.host, app.port, database, f"ascend_v5_{target}_bootstrap", require(bootstrap_key)) as connection:
         for group in GROUPS:
             ensure_role(connection, group, "NOLOGIN", None)
         ensure_role(connection, app_role, "LOGIN", str(app.password))
@@ -91,18 +87,16 @@ def ensure_role(connection: psycopg.Connection, name: str, login: str, password:
     if not exists:
         connection.execute(sql.SQL("CREATE ROLE {}").format(role))
     connection.execute(
-        sql.SQL(
-            "ALTER ROLE {} WITH NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS " + login
-        ).format(role)
+        sql.SQL("ALTER ROLE {} WITH NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS " + login).format(
+            role
+        )
     )
     if password is not None:
         connection.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(role, sql.Literal(password)))
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", choices=sorted(TARGETS))
     provision(parser.parse_args().target)
     sys.exit(0)

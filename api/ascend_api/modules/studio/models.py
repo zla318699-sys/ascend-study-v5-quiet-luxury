@@ -96,9 +96,7 @@ class ScheduleSlot(TenantRow):
 
     __table_args__ = refs(
         CheckConstraint("weekday BETWEEN 0 AND 6", name="weekday"),
-        CheckConstraint(
-            "start_minute >= 0 AND end_minute <= 1440 AND end_minute > start_minute", name="range"
-        ),
+        CheckConstraint("start_minute >= 0 AND end_minute <= 1440 AND end_minute > start_minute", name="range"),
         Index(None, "tenant_id", "weekday"),
         class_id="class_groups",
     )
