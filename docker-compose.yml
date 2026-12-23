@@ -1,0 +1,25 @@
+# Development database. Independent from every earlier ASCEND project: own name, port and volume.
+name: ascend_v5_dev
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ascend_v5_dev
+      POSTGRES_USER: ascend_v5_dev_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:19552:5432"
+    volumes:
+      - dev-data:/var/lib/postgresql/data
+    secrets: [bootstrap]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ascend_v5_dev_bootstrap -d ascend_v5_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  dev-data:
+secrets:
+  bootstrap:
+    environment: ASCEND_V5_DEV_BOOTSTRAP_PASSWORD

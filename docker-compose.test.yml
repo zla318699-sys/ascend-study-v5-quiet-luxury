@@ -1,0 +1,25 @@
+# Disposable test database: in-memory storage and an explicit marker that the harness verifies before
+# it runs any migration. It never shares a port, name or volume with the development database.
+name: ascend_v5_test
+services:
+  postgres:
+    image: postgres:17
+    command: ["postgres", "-c", "ascend.test_marker=ascend-v5-test-only"]
+    environment:
+      POSTGRES_DB: ascend_v5_test
+      POSTGRES_USER: ascend_v5_test_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:19553:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    secrets: [bootstrap]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ascend_v5_test_bootstrap -d ascend_v5_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+secrets:
+  bootstrap:
+    environment: ASCEND_V5_TEST_BOOTSTRAP_PASSWORD

@@ -32,7 +32,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["api/tests", "tests"]
-pythonpath = ["api", "."]
+pythonpath = ["api", "api/tests", "api/tests/db", "."]
 addopts = "--strict-markers -ra"
 filterwarnings = ["error::DeprecationWarning:ascend_api"]
 
