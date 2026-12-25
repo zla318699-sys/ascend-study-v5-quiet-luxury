@@ -16,7 +16,7 @@ from kit import ROOT, THEMES, shoot
 from PIL import Image
 
 OUT = ROOT / "web/public/art/v1/world"
-HEIGHT, SAMPLES = 840, 22
+HEIGHT, SAMPLES = 840, 16
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--only", nargs="*", default=[])

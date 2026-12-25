@@ -1,25 +1,48 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import type ar from "./ar";
+import type core from "./ar";
 import { digits } from "./digits";
+import type learn from "./packs/learn-ar";
+import type staff from "./packs/staff-ar";
 
-export type Words = typeof ar;
+export type Words = typeof core & typeof learn & typeof staff;
 export type Locale = "ar" | "en";
+export type Pack = "core" | "learn" | "staff";
 
-const words: Record<Locale, () => Promise<{ default: Words }>> = {
-  ar: () => import("./ar"),
-  en: () => import("./en") as unknown as Promise<{ default: Words }>, // same keys, checked by i18n.test.ts
+type Load = () => Promise<{ default: object }>;
+const packs: Record<Pack, Record<Locale, Load>> = {
+  core: { ar: () => import("./ar"), en: () => import("./en") },
+  learn: { ar: () => import("./packs/learn-ar"), en: () => import("./packs/learn-en") },
+  staff: { ar: () => import("./packs/staff-ar"), en: () => import("./packs/staff-en") },
 };
+const wanted = new Set<Pack>(["core"]);
+const loaded = new Set<string>();
 
-/** Both languages stay out of the first bundle: only the one in use is fetched. */
+async function fill(locale: Locale): Promise<void> {
+  await Promise.all(
+    [...wanted].map(async (pack) => {
+      const mark = `${locale}/${pack}`;
+      if (loaded.has(mark)) return;
+      const { default: words } = await packs[pack][locale]();
+      i18n.addResourceBundle(locale, "app", words, true, true);
+      loaded.add(mark);
+    }),
+  );
+}
+
+/** Words travel with the screens that use them, and only in the language on screen. */
+export async function need(pack: Pack): Promise<void> {
+  wanted.add(pack);
+  await fill(i18n.language as Locale);
+}
+
 export async function setLocale(locale: Locale): Promise<void> {
-  const { default: resource } = await words[locale]();
   if (!i18n.isInitialized) {
     await i18n
       .use(initReactI18next)
       .use({ type: "postProcessor", name: "digits", process: (value: string) => digits.apply(value) })
       .init({
-        resources: { [locale]: { app: resource } },
+        resources: {},
         lng: locale,
         defaultNS: "app",
         interpolation: { escapeValue: false },
@@ -27,10 +50,9 @@ export async function setLocale(locale: Locale): Promise<void> {
         returnNull: false,
         react: { useSuspense: false },
       });
-  } else {
-    i18n.addResourceBundle(locale, "app", resource, true, true);
-    await i18n.changeLanguage(locale);
   }
+  await fill(locale);
+  await i18n.changeLanguage(locale);
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
 }

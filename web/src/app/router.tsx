@@ -7,12 +7,16 @@ import { RouterProvider } from "react-router/dom";
 import { ApiError, forgetToken } from "@/api/client";
 import { queries, whenExpired } from "@/api/query";
 import { sessionQuery, type Role } from "@/api/session";
+import { need, type Pack } from "@/i18n";
 import { Button, ButtonLink } from "@/ds/button";
 import { Empty, ErrorState, Page } from "@/ds/layout";
 import { homeOf } from "./paths";
 import { Mark, Shell, type Handle } from "./shell/Shell";
 
 const quiet: Handle = { quiet: true };
+
+/** A screen's code and its words arrive together. */
+const screen = <Module extends object>(pack: Pack, load: () => Promise<Module>) => async () => (await Promise.all([load(), need(pack)]))[0];
 
 function Waiting() {
   const { t } = useTranslation();
@@ -71,69 +75,69 @@ function Broken() {
 
 const student: RouteObject[] = [
   { index: true, lazy: () => import("@/features/home/Home") },
-  { path: "study", lazy: () => import("@/features/learn/Studio") },
-  { path: "study/:sessionId", handle: quiet, lazy: () => import("@/features/learn/Session") },
-  { path: "universe/:subjectId?", lazy: () => import("@/features/learn/Universe") },
-  { path: "questions", lazy: () => import("@/features/learn/Questions") },
-  { path: "practice", lazy: () => import("@/features/learn/Practice") },
-  { path: "mistakes", lazy: () => import("@/features/learn/Mistakes") },
-  { path: "memory", lazy: () => import("@/features/memory/Memory") },
-  { path: "memory/review", handle: quiet, lazy: () => import("@/features/memory/Review") },
-  { path: "memory/mindmap/:subjectId", lazy: () => import("@/features/memory/Mindmap") },
-  { path: "memory/palace", lazy: () => import("@/features/memory/Palace") },
-  { path: "memory/history/:conceptId", lazy: () => import("@/features/memory/History") },
-  { path: "exams", lazy: () => import("@/features/exams/Exams") },
-  { path: "exams/new", lazy: () => import("@/features/exams/NewExam") },
-  { path: "exams/attempts/:attemptId", handle: quiet, lazy: () => import("@/features/exams/Attempt") },
-  { path: "exams/attempts/:attemptId/result", lazy: () => import("@/features/exams/Result") },
-  { path: "exams/rescue/:subjectId?", lazy: () => import("@/features/exams/Rescue") },
-  { path: "plan", lazy: () => import("@/features/plan/Plan") },
-  { path: "plan/availability", lazy: () => import("@/features/plan/Availability") },
-  { path: "plan/exam-dates", lazy: () => import("@/features/plan/ExamDates") },
-  { path: "classes", lazy: () => import("@/features/plan/MyClasses") },
-  { path: "cortex", lazy: () => import("@/features/cortex/Cortex") },
-  { path: "cortex/decisions", lazy: () => import("@/features/cortex/Decisions") },
-  { path: "cortex/strategy", lazy: () => import("@/features/cortex/Strategy") },
-  { path: "achievements", lazy: () => import("@/features/account/Achievements") },
-  { path: "room", lazy: () => import("@/features/room/Room") },
+  { path: "study", lazy: screen("learn", () => import("@/features/learn/Studio")) },
+  { path: "study/:sessionId", handle: quiet, lazy: screen("learn", () => import("@/features/learn/Session")) },
+  { path: "universe/:subjectId?", lazy: screen("learn", () => import("@/features/learn/Universe")) },
+  { path: "questions", lazy: screen("learn", () => import("@/features/learn/Questions")) },
+  { path: "practice", lazy: screen("learn", () => import("@/features/learn/Practice")) },
+  { path: "mistakes", lazy: screen("learn", () => import("@/features/learn/Mistakes")) },
+  { path: "memory", lazy: screen("learn", () => import("@/features/memory/Memory")) },
+  { path: "memory/review", handle: quiet, lazy: screen("learn", () => import("@/features/memory/Review")) },
+  { path: "memory/mindmap/:subjectId", lazy: screen("learn", () => import("@/features/memory/Mindmap")) },
+  { path: "memory/palace", lazy: screen("learn", () => import("@/features/memory/Palace")) },
+  { path: "memory/history/:conceptId", lazy: screen("learn", () => import("@/features/memory/History")) },
+  { path: "exams", lazy: screen("learn", () => import("@/features/exams/Exams")) },
+  { path: "exams/new", lazy: screen("learn", () => import("@/features/exams/NewExam")) },
+  { path: "exams/attempts/:attemptId", handle: quiet, lazy: screen("learn", () => import("@/features/exams/Attempt")) },
+  { path: "exams/attempts/:attemptId/result", lazy: screen("learn", () => import("@/features/exams/Result")) },
+  { path: "exams/rescue/:subjectId?", lazy: screen("learn", () => import("@/features/exams/Rescue")) },
+  { path: "plan", lazy: screen("learn", () => import("@/features/plan/Plan")) },
+  { path: "plan/availability", lazy: screen("learn", () => import("@/features/plan/Availability")) },
+  { path: "plan/exam-dates", lazy: screen("learn", () => import("@/features/plan/ExamDates")) },
+  { path: "classes", lazy: screen("learn", () => import("@/features/plan/MyClasses")) },
+  { path: "cortex", lazy: screen("learn", () => import("@/features/cortex/Cortex")) },
+  { path: "cortex/decisions", lazy: screen("learn", () => import("@/features/cortex/Decisions")) },
+  { path: "cortex/strategy", lazy: screen("learn", () => import("@/features/cortex/Strategy")) },
+  { path: "achievements", lazy: screen("learn", () => import("@/features/account/Achievements")) },
+  { path: "room", lazy: screen("learn", () => import("@/features/room/Room")) },
 ];
 
 const everyone: RouteObject[] = [
-  { path: "concepts/:conceptId", lazy: () => import("@/features/learn/Concept") },
-  { path: "library", lazy: () => import("@/features/library/Library") },
-  { path: "library/search", lazy: () => import("@/features/library/Search") },
-  { path: "library/:documentId", lazy: () => import("@/features/library/Reader") },
-  { path: "notes", lazy: () => import("@/features/library/Notes") },
-  { path: "labs", lazy: () => import("@/features/labs/Labs") },
-  { path: "labs/:labId/:scenarioId?", lazy: () => import("@/features/labs/Lab") },
-  { path: "settings", lazy: () => import("@/features/account/Settings") },
-  { path: "more", lazy: () => import("@/features/account/More") },
+  { path: "concepts/:conceptId", lazy: screen("learn", () => import("@/features/learn/Concept")) },
+  { path: "library", lazy: screen("learn", () => import("@/features/library/Library")) },
+  { path: "library/search", lazy: screen("learn", () => import("@/features/library/Search")) },
+  { path: "library/:documentId", lazy: screen("learn", () => import("@/features/library/Reader")) },
+  { path: "notes", lazy: screen("learn", () => import("@/features/library/Notes")) },
+  { path: "labs", lazy: screen("learn", () => import("@/features/labs/Labs")) },
+  { path: "labs/:labId/:scenarioId?", lazy: screen("learn", () => import("@/features/labs/Lab")) },
+  { path: "settings", lazy: screen("learn", () => import("@/features/account/Settings")) },
+  { path: "more", lazy: screen("learn", () => import("@/features/account/More")) },
   { path: "*", Component: Missing },
 ];
 
 const studio: RouteObject[] = [
-  { path: "studio", lazy: () => import("@/features/studio/Dashboard") },
-  { path: "studio/classes", lazy: () => import("@/features/studio/Classes") },
-  { path: "studio/classes/:classId", lazy: () => import("@/features/studio/ClassRoom") },
-  { path: "studio/learners/:learnerId", lazy: () => import("@/features/studio/Learner") },
-  { path: "studio/assignments", lazy: () => import("@/features/studio/Assignments") },
-  { path: "studio/assignments/:assignmentId", lazy: () => import("@/features/studio/Assignment") },
-  { path: "studio/questions", lazy: () => import("@/features/studio/QuestionBank") },
-  { path: "studio/questions/new", lazy: () => import("@/features/studio/QuestionEditor") },
-  { path: "studio/questions/:questionId", lazy: () => import("@/features/studio/QuestionEditor") },
-  { path: "studio/content/:subjectId?", lazy: () => import("@/features/studio/Content") },
-  { path: "studio/exams/new", lazy: () => import("@/features/studio/ExamBuilder") },
-  { path: "studio/reviews", lazy: () => import("@/features/studio/Reviews") },
+  { path: "studio", lazy: screen("staff", () => import("@/features/studio/Dashboard")) },
+  { path: "studio/classes", lazy: screen("staff", () => import("@/features/studio/Classes")) },
+  { path: "studio/classes/:classId", lazy: screen("staff", () => import("@/features/studio/ClassRoom")) },
+  { path: "studio/learners/:learnerId", lazy: screen("staff", () => import("@/features/studio/Learner")) },
+  { path: "studio/assignments", lazy: screen("staff", () => import("@/features/studio/Assignments")) },
+  { path: "studio/assignments/:assignmentId", lazy: screen("staff", () => import("@/features/studio/Assignment")) },
+  { path: "studio/questions", lazy: screen("staff", () => import("@/features/studio/QuestionBank")) },
+  { path: "studio/questions/new", lazy: screen("staff", () => import("@/features/studio/QuestionEditor")) },
+  { path: "studio/questions/:questionId", lazy: screen("staff", () => import("@/features/studio/QuestionEditor")) },
+  { path: "studio/content/:subjectId?", lazy: screen("staff", () => import("@/features/studio/Content")) },
+  { path: "studio/exams/new", lazy: screen("staff", () => import("@/features/studio/ExamBuilder")) },
+  { path: "studio/reviews", lazy: screen("staff", () => import("@/features/studio/Reviews")) },
 ];
 
 const institution: RouteObject[] = [
-  { path: "institution", lazy: () => import("@/features/studio/Institution") },
-  { path: "institution/members", lazy: () => import("@/features/studio/Members") },
-  { path: "institution/classes", lazy: () => import("@/features/studio/Classes") },
-  { path: "institution/departments", lazy: () => import("@/features/studio/Departments") },
-  { path: "institution/schedule", lazy: () => import("@/features/studio/Schedule") },
-  { path: "institution/audit", lazy: () => import("@/features/studio/Audit") },
-  { path: "institution/settings", lazy: () => import("@/features/studio/Tenant") },
+  { path: "institution", lazy: screen("staff", () => import("@/features/studio/Institution")) },
+  { path: "institution/members", lazy: screen("staff", () => import("@/features/studio/Members")) },
+  { path: "institution/classes", lazy: screen("staff", () => import("@/features/studio/Classes")) },
+  { path: "institution/departments", lazy: screen("staff", () => import("@/features/studio/Departments")) },
+  { path: "institution/schedule", lazy: screen("staff", () => import("@/features/studio/Schedule")) },
+  { path: "institution/audit", lazy: screen("staff", () => import("@/features/studio/Audit")) },
+  { path: "institution/settings", lazy: screen("staff", () => import("@/features/studio/Tenant")) },
 ];
 
 const router = createBrowserRouter([

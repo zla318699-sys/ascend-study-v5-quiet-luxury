@@ -16,7 +16,7 @@ const tones: Record<Tone, string> = {
   plain: "text-action-ink hover:bg-action-soft",
   danger: "border border-bad/45 bg-bad-soft text-bad hover:border-bad",
 };
-const sizes: Record<Size, string> = { sm: "px-3 text-sm", md: "px-5 text-sm", lg: "min-h-13 px-7 text-base" };
+const sizes: Record<Size, string> = { sm: "shrink-0 px-3 text-sm whitespace-nowrap", md: "px-5 text-sm", lg: "min-h-13 px-7 text-base" };
 
 export interface Look {
   tone?: Tone;

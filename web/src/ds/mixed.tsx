@@ -8,6 +8,8 @@ import { cx } from "./cx";
 const RUN = /[A-Za-z0-9_\\/#$%&*+\-=<>|~^:;.,'"“”()[\]{}@!?→×−][A-Za-z0-9_\\/#$%&*+\-=<>|~^:;.,'"“”()[\]{}@!?→×− ]*/g;
 const NEEDS = /[A-Za-z]|\d\s*[+*/=<>×−→^]\s*\d|\d\s-\s\d|\d+[.:]\d+[.:]/;
 const TAIL = /[\s.,;:!?]+$/;
+/** Punctuation that closes the Arabic before it, as in "السويتشات. STP", belongs to the Arabic. */
+const LEAD = /^(?:[.,;:!?)\]'"”]*\s)+/;
 
 export type Piece = { text: string; ltr: boolean };
 
@@ -23,7 +25,9 @@ export function pieces(text: string): Piece[] {
   for (const match of text.matchAll(RUN)) {
     push(text.slice(from, match.index), false);
     from = match.index + match[0].length;
-    let run = match[0];
+    const lead = LEAD.exec(match[0])?.[0] ?? "";
+    push(lead, false);
+    let run = match[0].slice(lead.length);
     const negative = /^(\d+(?:\.\d+)?)-(?=[\s.,;:!?]|$)/.exec(run);
     if (negative && !NEEDS.test(run)) {
       push(`-${negative[1]}`, true);

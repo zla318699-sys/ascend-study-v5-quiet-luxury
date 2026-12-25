@@ -58,6 +58,16 @@ def lantern(paint: Paint, x: float, stage: int) -> None:
         light.data.shadow_soft_size = 0.05
 
 
+def band(paint: Paint, x: float, stage: int) -> None:
+    """The quiet frieze and cornice that tie every bay together and run on past the frame."""
+    for k in range(5):
+        spot = (x - BAY / 2 + (k + 0.5) * BAY / 5, -0.012, 2.72)
+        plate(star(0.125, 0.096), 0.024, spot, paint["stone"], bevel=0.006)
+        plate(star(0.074, 0.057, turn=math.pi / 8), 0.02, (spot[0], -0.03, spot[2]), paint["satin" if stage >= 3 else "wood"], bevel=0.004)
+    for height, thick, deep in ((2.55, 0.035, 0.05), (2.89, 0.035, 0.05), (3.02, 0.07, 0.1)):
+        box((BAY + 0.02, deep, thick), (x, -deep / 2, height), paint["stone"], bevel=0.008)
+
+
 def bay(paint: Paint, index: int, code: str, stage: int) -> None:
     x = index * BAY
     niche = OPENING
@@ -69,13 +79,7 @@ def bay(paint: Paint, index: int, code: str, stage: int) -> None:
         plate([*outer, *reversed(inner)], deep, (x, -deep / 2, 0), paint[tone], bevel=0.006)
     tunnel(niche, x, 0.1, 0.95, paint["plaster"])
     plate(niche.outline(), 0.02, (x, 0.96, 0), paint["deep"])
-    # The quiet band that ties every bay together.
-    for k in range(5):
-        spot = (x - BAY / 2 + (k + 0.5) * BAY / 5, -0.012, 2.72)
-        plate(star(0.125, 0.096), 0.024, spot, paint["stone"], bevel=0.006)
-        plate(star(0.074, 0.057, turn=math.pi / 8), 0.02, (spot[0], -0.03, spot[2]), paint["satin" if stage >= 3 else "wood"], bevel=0.004)
-    for height, thick, deep in ((2.55, 0.035, 0.05), (2.89, 0.035, 0.05), (3.02, 0.07, 0.1)):
-        box((BAY, deep, thick), (x, -deep / 2, height), paint["stone"], bevel=0.008)
+    band(paint, x, stage)
     if stage == 0:
         lattice(OPENING.grown(-0.03), (x, 0.03, 0), paint["wood"], floor=0.03)
         plate([*OPENING.outline(), *reversed(OPENING.grown(-0.04).outline())], 0.05, (x, 0.03, 0), paint["wood"], bevel=0.006)
@@ -163,8 +167,9 @@ def build(theme: str, mode: str, stages: list[int], *, height: int, samples: int
     # Arabic reads from the right, so the first subject stands there and the light runs on unbroken.
     for place, (index, stage) in enumerate(zip(reversed(chosen), reversed(stages), strict=True)):
         bay(paint, place, codes[index], stage)
-    for end in (-1, len(chosen)):
+    for end, stage in ((-1, stages[-1]), (len(chosen), stages[0])):
         plate([(-1, 0), (1, 0), (1, 3.5), (-1, 3.5)], 0.16, (end * BAY, 0.08, 0), paint["plaster"])
+        band(paint, end * BAY, stage)
     for seam in range(len(chosen) + 1):
         column(paint, (seam - 0.5) * BAY)
     ground(paint, -BAY / 2, (len(chosen) - 0.5) * BAY)

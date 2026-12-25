@@ -244,3 +244,44 @@ a:hover > .niche-icon::before { background: color-mix(in srgb, var(--chrome-ink)
 .hero { position: relative; isolation: isolate; }
 .hero::before { content: ""; position: absolute; inset: -4rem 0 30%; z-index: -1; background: radial-gradient(46rem 24rem at 78% 0%, rgb(var(--glow-rgb) / 0.3), transparent 70%), radial-gradient(40rem 22rem at 12% 20%, color-mix(in srgb, var(--source-2) 26%, transparent), transparent 72%); }
 [data-mode="dark"] .hero::before { background: radial-gradient(46rem 24rem at 78% 0%, rgb(var(--glow-rgb) / 0.13), transparent 70%), radial-gradient(40rem 22rem at 12% 20%, color-mix(in srgb, var(--source-1) 38%, transparent), transparent 72%); }
+
+/* ------------------------------------------------------------------ figures
+   The same grid turns on its side when the container is narrow: columns become rows. */
+.flow-grid { display: grid; gap: 1.6rem 0.75rem; grid-auto-columns: minmax(0, 1fr); align-items: center; }
+.flow-node { grid-column: var(--r); grid-row: var(--c); }
+@container (min-width: 32rem) {
+  .flow-few { gap: 1.5rem 3.2rem; }
+  .flow-few > .flow-node { grid-column: var(--c); grid-row: var(--r); }
+}
+@container (min-width: 42rem) {
+  .flow-some { gap: 1.5rem 3.2rem; }
+  .flow-some > .flow-node { grid-column: var(--c); grid-row: var(--r); }
+}
+@container (min-width: 50rem) {
+  .flow-many { gap: 1.5rem 3rem; }
+  .flow-many > .flow-node { grid-column: var(--c); grid-row: var(--r); }
+}
+@container (min-width: 32rem) { .flow-labels.flow-few { column-gap: 5rem; } }
+@container (min-width: 42rem) { .flow-labels.flow-some { column-gap: 4.8rem; } }
+@container (min-width: 50rem) { .flow-labels.flow-many { column-gap: 4.4rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .wire-now { stroke-dasharray: 7 6; animation: along 0.9s linear infinite; }
+}
+@keyframes along { to { stroke-dashoffset: -13; } }
+.tree-branch { margin-inline-start: 1.1rem; border-inline-start: 1.5px solid var(--edge); }
+.tree-leaf { position: relative; padding-block-start: 0.6rem; padding-inline-start: 1.4rem; }
+.tree-leaf::before { content: ""; position: absolute; inset-block-start: 1.8rem; inset-inline-start: 0; inline-size: 1.2rem; border-block-start: 1.5px solid var(--edge); }
+.tree-leaf:last-child::after { content: ""; position: absolute; inset-block: 1.85rem 0; inset-inline-start: -3px; inline-size: 4px; background: var(--surface); }
+
+/* ------------------------------------------------------------------ session */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .stage { animation: arrive var(--slow) var(--ease) both; }
+  :root:not([data-motion="reduced"]) .breath { animation: breathe 9s ease-in-out infinite; }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 10px; } }
+.breath { inline-size: 9rem; block-size: 9rem; border-radius: 50%; background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--raised) 85%, transparent), rgb(var(--glow-rgb) / 0.55) 55%, color-mix(in srgb, var(--accent) 60%, transparent)); box-shadow: 0 0 5rem rgb(var(--glow-rgb) / 0.45); }
+@keyframes breathe { 0%, 100% { scale: 0.78; } 40%, 52% { scale: 1.12; } }
+
+/* ------------------------------------------------------------------ the night sky of the universe */
+.night { background: radial-gradient(60rem 30rem at 82% -10%, color-mix(in srgb, var(--source-2) 34%, transparent), transparent 70%), radial-gradient(44rem 26rem at 8% 108%, rgb(var(--glow-rgb) / 0.13), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--chrome) 92%, #000), color-mix(in srgb, var(--chrome) 70%, #000)); }
+.night::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 71% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 38% 68%, #fff9, transparent), radial-gradient(1px 1px at 88% 54%, #fff, transparent), radial-gradient(1px 1px at 55% 38%, #fff8, transparent), radial-gradient(1.3px 1.3px at 24% 88%, #fffb, transparent); background-size: 260px 220px; }
