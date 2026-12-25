@@ -8,10 +8,12 @@
     "generate": "openapi-typescript ../contracts/v1/openapi.json -o src/api/v1.d.ts",
     "tokens": "node scripts/build-tokens.mjs",
     "dev": "vite",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "tsc -b --noEmit && vite build",
+    "e2e": "playwright test --trace off",
+    "icons": "node scripts/build-icons.mjs",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
