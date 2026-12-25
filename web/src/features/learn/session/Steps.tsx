@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ok, type Schemas } from "@/api/client";
-import { homeQuery, universeQuery } from "@/api/queries";
+import { cortexQuery, homeQuery, universeQuery } from "@/api/queries";
 import { queries, useAction } from "@/api/query";
 import { nextPath } from "@/app/paths";
 import { mindmapQuery, scheduleQuery } from "@/features/memory/data";
@@ -120,11 +120,24 @@ function Taught({ explanation }: { explanation: Schemas["ExplanationView"] }) {
   );
 }
 
+const PIECE = { small: 1, medium: 2, large: Infinity } as const;
+
+/** The explanation in the pieces the learner asked for in their strategy. Nothing is skipped, only paced. */
 function Explain({ session, moves }: StepProps) {
   const { t } = useTranslation();
+  const { data } = useQuery(cortexQuery);
+  const { explanation } = session;
+  const paragraphs = explanation?.body.split("\n").filter((line) => line.trim()) ?? [];
+  const piece = PIECE[data?.profile.chunk ?? "large"];
+  const [turns, setTurns] = useState(1);
+  const shown = Math.min(paragraphs.length, turns * piece);
+  const more = shown < paragraphs.length;
   return (
-    <Stage title={t("session.step.explain")} lead={t("session.explain.hidden")} action={<Go moves={moves}>{t("session.explain.go")}</Go>}>
-      {session.explanation ? <Taught explanation={session.explanation} /> : <p className="text-muted">{t("concept.noExplain")}</p>}
+    <Stage
+      title={t("session.step.explain")} lead={t("session.explain.hidden")}
+      action={more ? <Button tone="primary" size="lg" className="flex-1 lg:flex-none" onClick={() => setTurns(turns + 1)}>{t("session.explain.more")}</Button> : <Go moves={moves}>{t("session.explain.go")}</Go>}
+    >
+      {explanation ? <div aria-live="polite"><Taught explanation={more ? { ...explanation, body: paragraphs.slice(0, shown).join("\n") } : explanation} /></div> : <p className="text-muted">{t("concept.noExplain")}</p>}
     </Stage>
   );
 }

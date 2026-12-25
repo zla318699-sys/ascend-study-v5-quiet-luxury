@@ -79,9 +79,9 @@ export function Textarea({ className, rows = 4, ...rest }: ComponentProps<"texta
   return <textarea dir="auto" rows={rows} {...useBound()} {...rest} className={cx(box, "py-3 leading-relaxed field-sizing-content", className)} />;
 }
 
-export function Select({ className, children, ...rest }: ComponentProps<"select">) {
+export function Select({ className, children, dir, ...rest }: ComponentProps<"select">) {
   return (
-    <div className="relative">
+    <div dir={dir} className="relative">
       <select {...useBound()} {...rest} className={cx(box, "appearance-none pe-11", className)}>{children}</select>
       <ChevronDown aria-hidden className="pointer-events-none absolute inset-y-0 end-3.5 my-auto size-5 text-muted" strokeWidth={1.75} />
     </div>
