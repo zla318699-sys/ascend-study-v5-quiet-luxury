@@ -1,0 +1,489 @@
+code = "switching"
+title_ar = "بنية وتصميم الشبكات"
+title_en = "Switching"
+summary = "إزاي السويتش بيتعلم أماكن الأجهزة، ويوصّل كل إطار لمكانه، ويحمي الشبكة من الحلقات."
+lab = "network"
+
+[[chapter]]
+title_ar = "الإطار والتوصيل"
+title_en = "Frames and forwarding"
+
+[[chapter.concept]]
+code = "sw-frame"
+title_ar = "إطار الإيثرنت"
+title_en = "Ethernet frame"
+summary = "الظرف اللي البيانات بتسافر جواه على الشبكة المحلية، وعليه عنوان المرسِل والمستقبِل."
+difficulty = 1
+importance = 4
+minutes = 15
+primary = """
+أي بيانات بتتنقل بين جهازين على نفس الشبكة المحلية بتتحط الأول جوه إطار (Frame).
+الإطار أوله عنوان المستقبِل (Destination MAC)، وبعده عنوان المرسِل (Source MAC)، وبعدهم حقل النوع (Type) اللي بيقول إيه اللي جوه: مثلًا IPv4.
+بعد كده البيانات نفسها (Payload) من 46 لحد 1500 بايت، وفي الآخر حقل الفحص FCS اللي بيكشف لو الإطار اتلخبط في الطريق.
+لو الفحص ما طلعش مظبوط، الجهاز بيرمي الإطار من سكات ومش بيصلّحه.
+"""
+alternate = """
+بص للإطار على إنه خمس خانات ورا بعض: رايح لمين، جاي منين، نوعه إيه، الحمولة، والفحص.
+السويتش بيقرا أول خانتين بس علشان ياخد قراره، ومش بيفتح الحمولة.
+"""
+analogy = "زي ظرف البريد: مكتوب عليه اسم المستلم، وبعده اسم الراسل، والجواب جوه، وعليه ختم يبيّن لو حد فتحه في السكة."
+mnemonic = "رايح، جاي، نوع، حمولة، فحص."
+
+[chapter.concept.visual]
+kind = "frame"
+title = "خانات إطار الإيثرنت"
+parts = [
+  { id = "dst", label = "عنوان المستقبِل", size = "6 بايت", weight = 2, note = "أول حاجة السويتش بيقراها علشان يعرف يبعت فين." },
+  { id = "src", label = "عنوان المرسِل", size = "6 بايت", weight = 2, note = "منه السويتش بيتعلم الجهاز ده واقف على أنهي منفذ." },
+  { id = "type", label = "النوع", size = "2 بايت", weight = 1, note = "بيقول الحمولة دي إيه، زي IPv4." },
+  { id = "payload", label = "الحمولة", size = "46 إلى 1500 بايت", weight = 5, note = "البيانات الفعلية اللي رايحة." },
+  { id = "fcs", label = "الفحص FCS", size = "4 بايت", weight = 1, note = "لو مش مطابق، الإطار بيترمي." },
+]
+steps = [
+  { focus = ["dst"], say = "أول ست بايتات: الإطار رايح لمين." },
+  { focus = ["src"], say = "الست اللي بعدهم: جاي منين. دي الخانة اللي السويتش بيتعلم منها." },
+  { focus = ["type"], say = "بايتين يقولوا نوع اللي جوه." },
+  { focus = ["payload"], say = "الحمولة نفسها. لو أقل من 46 بايت بتتكمل بحشو." },
+  { focus = ["fcs"], say = "وفي الآخر الفحص. لو مش مظبوط الإطار بيترمي من غير تصليح." },
+]
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب خانات إطار الإيثرنت من الأول للآخر."
+items = { payload = "الحمولة", src = "عنوان المرسِل", fcs = "الفحص FCS", dst = "عنوان المستقبِل", type = "النوع" }
+order = ["dst", "src", "type", "payload", "fcs"]
+tags = { order = ["interpretation"] }
+why = "عنوان المستقبِل بييجي الأول علشان السويتش يقدر ياخد قراره بسرعة، والفحص بييجي الأخير علشان يغطي كل اللي قبله."
+hint = "فكّر في أول حاجة السويتش محتاج يعرفها."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "جهاز استقبل إطار ولقى قيمة الفحص FCS مش مطابقة. بيعمل إيه؟"
+options = { a = "بيصلّح البيانات ويكمّل", b = "بيرمي الإطار", c = "بيبعته لكل الأجهزة", d = "بيغيّر عنوان المستقبِل" }
+right = ["b"]
+wrong = { a = ["misconception:fcs-repairs"], c = ["confusion:flooding-error"], d = ["misconception:fcs-repairs"] }
+why = "FCS بيكشف الخطأ بس، ومش بيصلّحه. الإطار بيترمي، وإعادة الإرسال مسؤولية طبقة أعلى."
+hint = "الفحص بيكتشف، لكن هل عنده المعلومة الكافية علشان يصلّح؟"
+difficulty = 2
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "السويتش بيحتاج يقرا الحمولة علشان يعرف يبعت الإطار فين. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "mac", label = "القرار بيتاخد من عنوان MAC في أول الإطار", any_of = ["عنوان MAC", "عنوان المستقبل", "ماك", "destination", "العنوان"] }]
+tags = { value = ["misconception:switch-reads-payload"], justification = ["interpretation"] }
+why = "السويتش في الطبقة التانية بيعتمد على عنوان MAC للمستقبِل، وده في أول الإطار. الحمولة مش بتهمّه."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "sw-mac-table"
+title_ar = "جدول عناوين MAC"
+title_en = "MAC address table"
+summary = "السويتش بيتعلم من عنوان المرسِل، وبيوصّل بعنوان المستقبِل."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "network/mac-learning"
+needs = [{ code = "sw-frame", why = "لازم تعرف مكان عنوان المرسِل والمستقبِل في الإطار الأول." }]
+primary = """
+السويتش عنده جدول بيقول: العنوان ده موجود على المنفذ ده.
+الجدول بيبدأ فاضي. كل ما إطار يدخل، السويتش بيبص على عنوان المرسِل ويسجّله مع المنفذ اللي دخل منه. دي خطوة التعلّم (Learning).
+بعد كده بيبص على عنوان المستقبِل: لو موجود في الجدول، بيبعت الإطار للمنفذ ده بس (Forwarding). ولو مش موجود، بيبعته لكل المنافذ ما عدا اللي جه منه (Flooding).
+ولو المستقبِل على نفس المنفذ اللي الإطار جه منه، السويتش مش بيبعته لحد (Filtering).
+السجل اللي ما بيتستخدمش فترة بيتمسح، والافتراضي في سويتشات كتير 300 ثانية.
+"""
+alternate = """
+قاعدتين بس: اتعلم من المرسِل، ووصّل بالمستقبِل.
+أول مرة جهاز يتكلم السويتش بيعرف مكانه. وأول مرة تكلم جهاز ساكت، الإطار بيروح لكل الناس لحد ما الجهاز يرد.
+"""
+analogy = "زي عامل استقبال في عمارة جديدة: كل ما حد يعدّي عليه يكتب اسمه وشقته. لو جه طرد لاسم مش مكتوب، بيسأل كل الشقق."
+mnemonic = "اتعلم من الراسل، وصّل للمستلم."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "قرار السويتش لما إطار يدخل"
+nodes = [
+  { id = "in", label = "إطار دخل من منفذ 1", column = 0, row = 1 },
+  { id = "learn", label = "سجّل المرسِل مع المنفذ", column = 1, row = 1, tone = "key" },
+  { id = "look", label = "المستقبِل في الجدول؟", column = 2, row = 1 },
+  { id = "forward", label = "ابعت لمنفذه بس", column = 3, row = 0, tone = "good", note = "Forwarding" },
+  { id = "flood", label = "ابعت لكل المنافذ إلا اللي جه منه", column = 3, row = 1, note = "Flooding" },
+  { id = "filter", label = "ما تبعتش", column = 3, row = 2, note = "Filtering: المستقبِل على نفس المنفذ" },
+]
+links = [
+  { source = "in", target = "learn" },
+  { source = "learn", target = "look" },
+  { source = "look", target = "forward", label = "موجود" },
+  { source = "look", target = "flood", label = "مش موجود" },
+  { source = "look", target = "filter", label = "نفس المنفذ" },
+]
+steps = [
+  { focus = ["in"], say = "إطار دخل من منفذ 1." },
+  { focus = ["learn"], say = "قبل أي حاجة السويتش بيتعلم: المرسِل ده على منفذ 1." },
+  { focus = ["look"], say = "بعدها بيدوّر على المستقبِل في الجدول." },
+  { focus = ["forward"], say = "لو لقاه على منفذ تاني، بيبعت للمنفذ ده وبس." },
+  { focus = ["flood"], say = "لو مش موجود، بيبعت للكل ما عدا المنفذ اللي جه منه." },
+  { focus = ["filter"], say = "ولو على نفس المنفذ، مفيش داعي يبعته." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "السويتش بيملا جدول MAC من أنهي معلومة في الإطار؟"
+options = { a = "عنوان MAC للمستقبِل", b = "عنوان IP للمرسِل", c = "عنوان MAC للمرسِل والمنفذ اللي دخل منه", d = "حقل الفحص FCS" }
+right = ["c"]
+wrong = { a = ["confusion:learn-vs-forward"], b = ["confusion:mac-vs-ip"], d = ["misconception:fcs-repairs"] }
+why = "التعلّم من المرسِل: طالما الإطار دخل من المنفذ ده، يبقى صاحبه واقف عليه. عنوان المستقبِل بيتستخدم في التوصيل مش في التعلّم."
+hint = "إيه الحاجة الوحيدة اللي السويتش متأكد منها لحظة ما الإطار يدخل؟"
+difficulty = 2
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "السويتش لسه شغال والجدول فاضي. الجهاز A على منفذ 1 بعت إطار للجهاز C على منفذ 3. الإطار هيخرج من فين؟"
+lab = "network/mac-learning"
+options = { p3 = "منفذ 3 بس", all = "كل المنافذ ما عدا منفذ 1", every = "كل المنافذ ومنهم منفذ 1", none = "مش هيخرج" }
+right = ["all"]
+wrong = { p3 = ["misconception:switch-knows-all"], every = ["confusion:hub-switch"], none = ["misconception:unknown-dropped"] }
+why = "السويتش لسه ما يعرفش C فين، فبيعمل Flooding لكل المنافذ ما عدا اللي الإطار جه منه. وفي نفس اللحظة بيتعلم إن A على منفذ 1."
+hint = "هل C موجود في الجدول دلوقتي؟"
+difficulty = 3
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "اشرح بكلامك: ليه السويتش بيبعت الإطار لكل المنافذ أول مرة، وبعد كده لأ؟"
+min_words = 6
+ideas = [
+  { id = "unknown", label = "في الأول العنوان مش موجود في الجدول", any_of = ["مش موجود", "الجدول فاضي", "ما يعرفش", "مايعرفش", "لا يعرف", "غير معروف", "مش عارف", "unknown"] },
+  { id = "learned", label = "بعد الرد السويتش بيتعلم المنفذ", any_of = ["بيتعلم", "اتعلم", "يتعلم", "بيسجل", "سجل", "يسجل", "عرف المنفذ", "learn"] },
+]
+model = "في الأول الجدول فاضي والسويتش ما يعرفش الجهاز فين فبيبعت لكل المنافذ، ولما الجهاز يرد السويتش بيتعلم المنفذ بتاعه ويسجله، فبعد كده بيبعت له وحده."
+tags = { unknown = ["interpretation"], learned = ["confusion:learn-vs-forward"] }
+why = "الـ Flooding بيحصل علشان العنوان مجهول. أول ما الجهاز يرد، عنوانه بيتسجل كمرسِل، ومن بعدها التوصيل بقى مباشر."
+difficulty = 3
+seconds = 120
+
+[[chapter.concept]]
+code = "sw-broadcast"
+title_ar = "نطاق البث"
+title_en = "Broadcast domain"
+summary = "كل الأجهزة اللي بيوصلها إطار البث، والحدود اللي بتوقفه."
+difficulty = 2
+importance = 4
+minutes = 15
+needs = [{ code = "sw-mac-table", why = "البث نوع خاص من الإرسال لكل المنافذ." }]
+primary = """
+إطار البث (Broadcast) عنوان المستقبِل بتاعه كله F: يعني FF:FF:FF:FF:FF:FF، ومعناه: للكل.
+السويتش دايمًا بيبعته لكل المنافذ ما عدا اللي جه منه، ومش بيتعلم العنوان ده لأنه عمره ما بيكون مرسِل.
+كل الأجهزة اللي بيوصلها نفس البث اسمها نطاق بث واحد (Broadcast Domain).
+السويتش العادي كله نطاق بث واحد. اللي بيقسّمه: الراوتر، أو تقسيم السويتش لـ VLANs.
+أما نطاق التصادم (Collision Domain) فكل منفذ في السويتش نطاق لوحده.
+"""
+alternate = """
+سؤالين يوضحوا الفرق: لو حد زعّق، مين هيسمع؟ ده نطاق البث. ولو اتنين اتكلموا في نفس اللحظة على نفس السلك، مين هيتعطل؟ ده نطاق التصادم.
+السويتش بيفصل التاني لكل منفذ، ومش بيفصل الأول.
+"""
+analogy = "ميكروفون المدرسة بيوصل لكل الفصول في نفس المبنى. مبنى تاني مش بيسمع إلا لو حد راح بلّغه."
+mnemonic = "سويتش واحد: نطاق بث واحد، ونطاق تصادم لكل منفذ."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "مين بيقسّم إيه؟"
+columns = ["نطاق البث", "نطاق التصادم"]
+rows = [
+  { id = "hub", label = "Hub بثمانية منافذ", cells = ["نطاق واحد", "نطاق واحد مشترك"] },
+  { id = "switch", label = "Switch بثمانية منافذ", cells = ["نطاق واحد", "ثمانية، لكل منفذ واحد"] },
+  { id = "vlan", label = "نفس السويتش بشبكتين VLAN", cells = ["نطاقين", "ثمانية، لكل منفذ واحد"] },
+  { id = "router", label = "Router بمنفذين", cells = ["نطاق لكل منفذ", "نطاق لكل منفذ"] },
+]
+steps = [
+  { focus = ["hub"], say = "الـ Hub بيكرر أي إشارة للكل، فالبث والتصادم الاتنين مشتركين." },
+  { focus = ["switch"], say = "السويتش فصل التصادم لكل منفذ، بس البث لسه بيوصل للكل." },
+  { focus = ["vlan"], say = "قسّمنا السويتش لشبكتين VLAN، فبقى عندنا نطاقين بث." },
+  { focus = ["router"], say = "الراوتر مش بيعدّي البث، فكل منفذ حدود لوحده." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "سويتش واحد فيه 24 منفذ ومفيش أي VLAN إضافية. عدد نطاقات البث كام؟"
+options = { a = "1", b = "24", c = "23", d = "صفر" }
+right = ["a"]
+wrong = { b = ["confusion:broadcast-vs-collision"], c = ["confusion:broadcast-vs-collision"], d = ["interpretation"] }
+why = "السويتش بيعدّي البث لكل منافذه، فكلهم نطاق بث واحد. الـ 24 هي نطاقات التصادم."
+hint = "لو جهاز بعت للكل، مين مش هيوصله؟"
+difficulty = 2
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل جهاز باللي بيعمله مع إطار البث."
+left = { hub = "Hub", switch = "Switch من غير VLAN", router = "Router" }
+right_side = { repeat = "بيكرر الإشارة على كل المنافذ من غير ما يقرا العنوان", flood = "بيقرا العنوان وبعدها يبعت لكل المنافذ إلا المصدر", stop = "بيوقفه ومش بيعدّيه لشبكة تانية" }
+pairs = { hub = "repeat", switch = "flood", router = "stop" }
+tags = { hub = ["confusion:hub-switch"], switch = ["confusion:hub-switch"], router = ["misconception:router-forwards-broadcast"] }
+why = "الـ Hub جهاز طبقة أولى مش بيقرا عناوين. السويتش بيقرا ويفهم إنه بث. الراوتر حدود بين الشبكات فبيوقف البث عنده."
+difficulty = 3
+seconds = 75
+
+[[chapter.concept.question]]
+kind = "cloze"
+prompt = "كمّل الجملة بالمصطلح المناسب."
+text = "عنوان البث في الإيثرنت كله حرف [[letter]]، وكل الأجهزة اللي بيوصلها اسمها نطاق [[domain]]."
+blanks = { letter = ["F", "إف", "اف"], domain = ["البث", "بث", "Broadcast", "broadcast domain"] }
+tags = { letter = ["interpretation"], domain = ["confusion:broadcast-vs-collision"] }
+why = "FF:FF:FF:FF:FF:FF معناها للكل، والأجهزة اللي بتستقبله كلها نطاق بث واحد."
+difficulty = 1
+seconds = 45
+
+[[chapter]]
+title_ar = "التقسيم والحماية"
+title_en = "Segmentation and protection"
+
+[[chapter.concept]]
+code = "sw-vlan"
+title_ar = "الشبكات المحلية الافتراضية"
+title_en = "VLAN"
+summary = "تقسيم سويتش واحد لكذا شبكة منفصلة من غير ما تشتري سويتش تاني."
+difficulty = 3
+importance = 5
+minutes = 20
+lab = "network/vlan"
+needs = [
+  { code = "sw-broadcast", why = "الـ VLAN في الأساس بتقسّم نطاق البث." },
+  { code = "sw-mac-table", why = "كل VLAN ليها جدول عناوين خاص بيها." },
+]
+primary = """
+الـ VLAN بتخليك تقسّم السويتش الواحد لكذا شبكة، كأنك قطعته كذا سويتش.
+كل منفذ بتديله رقم VLAN. الإطار اللي يدخل من منفذ في VLAN 10 مش بيخرج إلا من منافذ VLAN 10، سواء كان بث أو مباشر.
+يعني كل VLAN نطاق بث لوحدها. ده بيقلل الزحمة، وبيفصل الأقسام عن بعض.
+علشان جهازين في VLANs مختلفة يتكلموا، لازم جهاز طبقة تالتة: راوتر أو سويتش طبقة تالتة.
+"""
+alternate = """
+نفس السويتش، بس بقواعد مرور: المنافذ الزرقا تكلم الزرقا بس، والخضرا تكلم الخضرا بس.
+اللي عايز يعدّي من لون للتاني لازم يروح لموظف عند الباب، وده الراوتر.
+"""
+analogy = "مبنى واحد فيه دورين، وكل دور ليه مفتاح أسانسير مختلف. علشان تروح للدور التاني لازم تعدّي على الاستقبال."
+mnemonic = "رقم VLAN مختلف يعني شبكة مختلفة، حتى لو السلك جنبه."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "سويتش واحد، شبكتين"
+nodes = [
+  { id = "a", label = "A في VLAN 10", column = 0, row = 0 },
+  { id = "b", label = "B في VLAN 10", column = 0, row = 1 },
+  { id = "c", label = "C في VLAN 20", column = 0, row = 3 },
+  { id = "sw", label = "السويتش", column = 2, row = 1, tone = "key" },
+  { id = "router", label = "الراوتر", column = 4, row = 1, note = "الطريق الوحيد بين الشبكتين" },
+]
+links = [
+  { source = "a", target = "sw" },
+  { source = "b", target = "sw" },
+  { source = "c", target = "sw" },
+  { source = "sw", target = "router", label = "بين VLAN 10 و20" },
+]
+steps = [
+  { focus = ["a", "sw"], say = "A بعت إطار بث. السويتش عارف إنه جاي من VLAN 10." },
+  { focus = ["b"], say = "B في نفس الـ VLAN، فالإطار بيوصله." },
+  { focus = ["c"], say = "C في VLAN 20، فمش بيوصله أي حاجة، مع إنه على نفس السويتش." },
+  { focus = ["router"], say = "لو A عايز يكلم C، لازم الكلام يعدّي على الراوتر." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "A على منفذ 1 في VLAN 10، وB على منفذ 2 في VLAN 10، وC على منفذ 3 في VLAN 20. لو A بعت بث، مين هيستقبله؟"
+lab = "network/vlan"
+options = { b = "B بس", bc = "B وC", c = "C بس", none = "ولا حد" }
+right = ["b"]
+wrong = { bc = ["misconception:vlan-shares-broadcast"], c = ["interpretation"], none = ["misconception:vlan-shares-broadcast"] }
+why = "البث بيفضل جوه الـ VLAN بتاعته. B في VLAN 10 زي A، وC في VLAN 20 فمش بيوصله."
+hint = "كل VLAN نطاق بث لوحدها."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "عايز جهاز في VLAN 10 يفتح ملف على سيرفر في VLAN 20. محتاج إيه؟"
+options = { a = "كابل أطول", b = "جهاز طبقة تالتة يوجّه بين الشبكتين", c = "تزوّد سرعة المنفذ", d = "تمسح جدول MAC" }
+right = ["b"]
+wrong = { a = ["interpretation"], c = ["interpretation"], d = ["misconception:vlan-shares-broadcast"] }
+why = "كل VLAN شبكة منفصلة. الانتقال بين الشبكات شغل الطبقة التالتة، يعني راوتر أو سويتش طبقة تالتة."
+difficulty = 3
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "قسم الحسابات وقسم المعمل على نفس السويتش. ادّي سببين يخلّوك تحط كل قسم في VLAN لوحده."
+min_words = 5
+ideas = [
+  { id = "security", label = "الفصل والأمان بين القسمين", any_of = ["امان", "أمان", "فصل", "عزل", "حمايه", "خصوصيه", "security", "ما يشوفوش", "مايشوفوش"] },
+  { id = "traffic", label = "تقليل البث والزحمة", any_of = ["بث", "زحمه", "ترافيك", "زحام", "سرعه", "اداء", "broadcast", "traffic"] },
+]
+model = "علشان الأمان والفصل بين بيانات الحسابات والمعمل، وعلشان نقلل البث والزحمة لأن كل قسم بقى نطاق بث لوحده."
+tags = { security = ["application"], traffic = ["application"] }
+why = "السببين الأساسيين: عزل القسمين عن بعض، وإن البث بتاع كل قسم ما يوصلش للتاني فالشبكة تبقى أهدى."
+difficulty = 3
+seconds = 120
+
+[[chapter.concept]]
+code = "sw-trunk"
+title_ar = "رابط الترانك ووسم 802.1Q"
+title_en = "Trunk and 802.1Q tagging"
+summary = "سلك واحد بين سويتشين بيشيل كذا VLAN، وكل إطار عليه رقم شبكته."
+difficulty = 3
+importance = 4
+minutes = 20
+needs = [{ code = "sw-vlan", why = "الترانك بينقل أكتر من VLAN، فلازم تعرف الـ VLAN الأول." }]
+primary = """
+لو عندك سويتشين وكل واحد فيه VLAN 10 وVLAN 20، مش منطقي تحط سلك لكل VLAN.
+الحل رابط ترانك (Trunk): سلك واحد بيعدّي عليه كل الـ VLANs.
+علشان السويتش التاني يعرف الإطار ده تبع أنهي VLAN، السويتش الأول بيحط وسم 802.1Q: أربع بايتات بعد عنوان المرسِل، فيهم رقم الـ VLAN.
+السويتش اللي يستقبل بيقرا الوسم، ويشيله قبل ما يسلّم الإطار للجهاز. الجهاز نفسه مش بيشوف الوسم.
+المنفذ اللي عليه جهاز عادي اسمه Access، وبيكون في VLAN واحدة.
+"""
+alternate = """
+منفذ Access: شبكة واحدة ومن غير وسم. منفذ Trunk: كذا شبكة وبوسم.
+الوسم بيتحط لما الإطار يدخل السلك المشترك، وبيتشال لما يوصل للجهاز.
+"""
+analogy = "أتوبيس واحد بينقل طلبة مدرستين، وكل طالب لابس بادج بلون مدرسته. أول ما ينزل بيقلع البادج."
+mnemonic = "Access لواحدة، Trunk للكل بوسم."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "الوسم على الترانك"
+nodes = [
+  { id = "pc1", label = "جهاز في VLAN 20", column = 0, row = 1 },
+  { id = "sw1", label = "سويتش 1", column = 1, row = 1, tone = "key" },
+  { id = "tag", label = "إطار + وسم 20", column = 2, row = 1, note = "أربع بايتات بعد عنوان المرسِل" },
+  { id = "sw2", label = "سويتش 2", column = 3, row = 1, tone = "key" },
+  { id = "pc2", label = "جهاز في VLAN 20", column = 4, row = 1 },
+]
+links = [
+  { source = "pc1", target = "sw1", label = "Access" },
+  { source = "sw1", target = "tag" },
+  { source = "tag", target = "sw2", label = "Trunk" },
+  { source = "sw2", target = "pc2", label = "Access" },
+]
+steps = [
+  { focus = ["pc1", "sw1"], say = "الجهاز بعت إطار عادي من غير وسم." },
+  { focus = ["tag"], say = "قبل ما الإطار يعدّي على الترانك، سويتش 1 بيحط عليه وسم برقم 20." },
+  { focus = ["sw2"], say = "سويتش 2 قرا الوسم وعرف إنه تبع VLAN 20." },
+  { focus = ["pc2"], say = "شال الوسم وسلّم الإطار عادي لجهاز في نفس الـ VLAN." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "مين اللي بيشيل وسم 802.1Q من الإطار؟"
+options = { a = "كارت الشبكة في جهاز المستخدم", b = "السويتش قبل ما يخرّج الإطار من منفذ Access", c = "الراوتر دايمًا", d = "الوسم بيختفي لوحده" }
+right = ["b"]
+wrong = { a = ["misconception:host-sees-tag"], c = ["confusion:switch-router"], d = ["interpretation"] }
+why = "منفذ Access بيخرّج إطارات من غير وسم، فالسويتش بيشيله قبل التسليم. الجهاز العادي مش بيتعامل مع الوسم."
+difficulty = 3
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "محتاجين كابل منفصل لكل VLAN بين السويتشين. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "trunk", label = "الترانك بيشيل كذا VLAN على سلك واحد", any_of = ["ترانك", "trunk", "سلك واحد", "كابل واحد", "نفس السلك", "نفس الكابل", "وسم", "tag"] }]
+tags = { value = ["confusion:access-vs-trunk"], justification = ["interpretation"] }
+why = "رابط Trunk واحد يكفي، لأن الوسم بيقول كل إطار تبع أنهي VLAN."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل نوع المنفذ بوصفه."
+left = { access = "منفذ Access", trunk = "منفذ Trunk", tag = "وسم 802.1Q" }
+right_side = { one = "VLAN واحدة، ومن غير وسم", many = "كذا VLAN على نفس السلك", four = "أربع بايتات فيها رقم الـ VLAN" }
+pairs = { access = "one", trunk = "many", tag = "four" }
+tags = { access = ["confusion:access-vs-trunk"], trunk = ["confusion:access-vs-trunk"], tag = ["interpretation"] }
+why = "Access للأجهزة، Trunk بين السويتشات، والوسم هو اللي بيميّز الـ VLAN على السلك المشترك."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "sw-stp"
+title_ar = "بروتوكول الشجرة الممتدة"
+title_en = "Spanning Tree Protocol"
+summary = "بيقفل المسارات الزيادة علشان يمنع الحلقات، ويفتحها لو الأساسي وقع."
+difficulty = 4
+importance = 5
+minutes = 25
+lab = "network/stp"
+needs = [{ code = "sw-broadcast", why = "المشكلة اللي STP بيحلها هي إطار بث بيلف للأبد." }]
+related = [{ code = "sw-trunk", why = "الروابط بين السويتشات هي اللي ممكن تعمل حلقة." }]
+primary = """
+لو وصّلت السويتشات بأكتر من مسار علشان الأمان، بتعمل حلقة. إطار البث هيفضل يلف جواها، ويتضاعف، لحد ما الشبكة تقف. ده اسمه Broadcast Storm.
+بروتوكول STP بيمنع ده: بيختار سويتش رئيسي (Root Bridge)، وهو صاحب أقل Bridge ID. الـ Bridge ID عبارة عن أولوية (Priority)، ولو اتساوت بنقارن عنوان MAC الأصغر.
+كل سويتش تاني بيختار أقل تكلفة توصّله للرئيسي، والمنفذ ده اسمه Root Port.
+المنفذ اللي يكمّل حلقة بيتقفل (Blocking): مش بينقل بيانات، بس مستعد. لو المسار الأساسي وقع، بيفتح.
+"""
+alternate = """
+STP بيحوّل الشبكة اللي فيها حلقات لشجرة ليها جذر واحد ومسار واحد لكل فرع.
+السلك الزيادة موجود، بس واخد إجازة لحد ما نحتاجه.
+"""
+analogy = "ميدان فيه شارعين بيوصلوا لنفس المكان. الشرطة قافلة واحد علشان العربيات ما تلفش حوالين نفسها، ولو التاني اتسد بتفتحه."
+mnemonic = "الأصغر يكسب: أقل أولوية، وبعدها أصغر MAC."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "تلات سويتشات وحلقة"
+nodes = [
+  { id = "root", label = "SW1 الرئيسي", column = 2, row = 0, tone = "good", note = "أقل أولوية" },
+  { id = "sw2", label = "SW2", column = 0, row = 2 },
+  { id = "sw3", label = "SW3", column = 4, row = 2 },
+  { id = "blocked", label = "منفذ مقفول", column = 2, row = 3, tone = "bad", note = "مستعد لو رابط وقع" },
+]
+links = [
+  { source = "root", target = "sw2", label = "شغال" },
+  { source = "root", target = "sw3", label = "شغال" },
+  { source = "sw2", target = "blocked" },
+  { source = "blocked", target = "sw3" },
+]
+steps = [
+  { focus = ["root", "sw2", "sw3"], say = "تلات سويتشات متوصلين في مثلث، يعني فيه حلقة." },
+  { focus = ["root"], say = "SW1 عنده أقل أولوية، فبقى السويتش الرئيسي." },
+  { focus = ["sw2", "sw3"], say = "SW2 وSW3 اختاروا الطريق المباشر للرئيسي لأنه الأرخص." },
+  { focus = ["blocked"], say = "الرابط بين SW2 وSW3 بيكمّل الحلقة، فمنفذ منه بيتقفل." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "تلات سويتشات أولوياتهم: SW1 = 32768، وSW2 = 4096، وSW3 = 32768. مين هيبقى Root Bridge؟"
+lab = "network/stp"
+options = { sw1 = "SW1", sw2 = "SW2", sw3 = "SW3", both = "SW1 وSW3 مع بعض" }
+right = ["sw2"]
+wrong = { sw1 = ["misconception:higher-priority-wins"], sw3 = ["misconception:higher-priority-wins"], both = ["interpretation"] }
+why = "الأقل يكسب. 4096 أصغر من 32768، فـ SW2 هو الرئيسي من غير ما نبص على عنوان MAC."
+hint = "في STP الرقم الأصغر أقوى ولا الأكبر؟"
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "الأولويات متساوية في كل السويتشات. STP بيختار الرئيسي على أساس إيه؟"
+options = { a = "أصغر عنوان MAC", b = "أكبر عنوان MAC", c = "أكتر منافذ", d = "أول واحد اشتغل" }
+right = ["a"]
+wrong = { b = ["misconception:higher-priority-wins"], c = ["interpretation"], d = ["interpretation"] }
+why = "الـ Bridge ID عبارة عن الأولوية ثم عنوان MAC. لو الأولوية متساوية، أصغر MAC هو اللي بيكسب."
+difficulty = 3
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "إيه اللي ممكن يحصل لو وصّلنا تلات سويتشات في مثلث وقفلنا STP؟"
+min_words = 5
+ideas = [
+  { id = "loop", label = "إطارات البث بتلف في حلقة", any_of = ["حلقه", "تلف", "بيلف", "يلف", "loop", "لوب", "دايره"] },
+  { id = "storm", label = "الشبكة بتقف من تضاعف البث", any_of = ["عاصفه", "storm", "تقف", "بتقف", "توقف", "تتضاعف", "يتضاعف", "بيتضاعف", "تهنج", "زحمه", "بطيءه"] },
+]
+model = "هيبقى فيه حلقة، وإطارات البث هتلف فيها من غير توقف وتتضاعف لحد ما تعمل عاصفة بث والشبكة تقف."
+tags = { loop = ["interpretation"], storm = ["application"] }
+why = "الإطار في الطبقة التانية ملوش عداد عمر زي TTL، فلو فيه حلقة هيفضل يلف ويتضاعف لحد ما الشبكة تتخنق."
+hint = "إطار الإيثرنت ملوش TTL."
+difficulty = 4
+seconds = 120

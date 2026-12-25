@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ASTRA",
+    "model": "ASTRA-6.3",
+    "role": "Chief architect / orchestrator",
+    "dispatch": "manual",
+    "verified": false
+  },
+  {
+    "id": "OPUS",
+    "model": "OPUS-5.6",
+    "role": "Creative director",
+    "dispatch": "manual",
+    "verified": false
+  },
+  {
+    "id": "SONNET",
+    "model": "SONNET-5.6",
+    "role": "Full-stack engineer",
+    "dispatch": "manual",
+    "verified": false
+  },
+  {
+    "id": "CARBON",
+    "model": "CARBON-4",
+    "role": "Immersive engineer",
+    "dispatch": "manual",
+    "verified": false
+  }
+]

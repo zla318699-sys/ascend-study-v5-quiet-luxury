@@ -1,12 +1,32 @@
+# Secrets and local state
 .env
 .env.*
 !.env.example
-node_modules/
-.venv/
-__pycache__/
-dist/
+.local/
+storage/
+
+# Reference media and study sources never enter Git
 references/
 *.pdf
 *.mp4
 *.zip
 *.sqlite*
+study-library/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+
+# Web
+node_modules/
+dist/
+dev-dist/
+playwright-report/
+test-results/
+*.tsbuildinfo

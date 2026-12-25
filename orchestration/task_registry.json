@@ -1,0 +1,107 @@
+[
+  {
+    "id": "T01",
+    "owner": "ASTRA",
+    "deps": [],
+    "title": "Workspace, architecture and contracts",
+    "status": "pending"
+  },
+  {
+    "id": "T02",
+    "owner": "OPUS",
+    "deps": [
+      "T01"
+    ],
+    "title": "ADE and Figma design system",
+    "status": "pending"
+  },
+  {
+    "id": "T03",
+    "owner": "SONNET",
+    "deps": [
+      "T01",
+      "T02"
+    ],
+    "title": "PWA, auth, tenant isolation, mobile demo",
+    "status": "pending"
+  },
+  {
+    "id": "T04",
+    "owner": "ASTRA",
+    "deps": [
+      "T01"
+    ],
+    "title": "CORTEX and learning contracts",
+    "status": "pending"
+  },
+  {
+    "id": "T05",
+    "owner": "SONNET",
+    "deps": [
+      "T03",
+      "T04"
+    ],
+    "title": "Materials, study, exams, planner, memory",
+    "status": "pending"
+  },
+  {
+    "id": "T06",
+    "owner": "CARBON",
+    "deps": [
+      "T02",
+      "T04"
+    ],
+    "title": "Shared simulation engine and seven labs",
+    "status": "pending"
+  },
+  {
+    "id": "T07",
+    "owner": "CARBON",
+    "deps": [
+      "T02",
+      "T03"
+    ],
+    "title": "Living World, room, NOVA, motion",
+    "status": "pending"
+  },
+  {
+    "id": "T08",
+    "owner": "SONNET",
+    "deps": [
+      "T03",
+      "T05"
+    ],
+    "title": "Teacher, institute, owner portals",
+    "status": "pending"
+  },
+  {
+    "id": "T09",
+    "owner": "SONNET",
+    "deps": [
+      "T05",
+      "T06",
+      "T07"
+    ],
+    "title": "Integrate interactive features",
+    "status": "pending"
+  },
+  {
+    "id": "T10",
+    "owner": "OPUS",
+    "deps": [
+      "T08",
+      "T09"
+    ],
+    "title": "Independent visual audit",
+    "status": "pending"
+  },
+  {
+    "id": "T11",
+    "owner": "ASTRA",
+    "deps": [
+      "T10"
+    ],
+    "title": "Final integration and verification",
+    "status": "pending"
+  }
+]

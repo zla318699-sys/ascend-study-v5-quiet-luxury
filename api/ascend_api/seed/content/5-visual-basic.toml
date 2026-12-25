@@ -1,0 +1,346 @@
+code = "visual-basic"
+title_ar = "البرمجة المرئية"
+title_en = "Visual Basic"
+summary = "تتبّع الكود سطر بسطر، وتعرف إمتى بيشتغل وليه بيطلّع القيمة دي."
+lab = "basic"
+
+[[chapter]]
+title_ar = "القيم والقرارات"
+title_en = "Values and decisions"
+
+[[chapter.concept]]
+code = "vb-variables"
+title_ar = "المتغيرات وأنواع البيانات"
+title_en = "Variables and data types"
+summary = "المتغير خانة ليها اسم ونوع، وقيمتها بتتغيّر مع التنفيذ."
+difficulty = 1
+importance = 4
+minutes = 15
+primary = """
+المتغير خانة في الذاكرة ليها اسم ونوع. بنعلن عنها بكلمة Dim: زي Dim age As Integer.
+الأنواع المشهورة: Integer للأعداد الصحيحة، وDouble للكسور، وString للنصوص، وBoolean لصح أو غلط.
+علامة = هنا معناها: احسب اللي على اليمين، وحطه في اللي على الشمال. علشان كده a = a + 1 منطقية: خد القيمة القديمة، زوّد واحد، وخزّنها.
+فيه علامتين قسمة: / بتطلّع كسر، و\\ بتطلّع العدد الصحيح بس. يعني 5 / 2 = 2.5، و5 \\ 2 = 2.
+وMod بتطلّع الباقي: 5 Mod 2 = 1.
+"""
+alternate = """
+كل متغير ليه تلات حاجات: اسم، ونوع، وقيمة. الاسم والنوع ثابتين، والقيمة هي اللي بتتغيّر.
+وانت بتتتبّع الكود، اعمل جدول فيه عمود لكل متغير وحدّث القيم سطر بسطر.
+"""
+analogy = "علبة عليها ملصق: الملصق هو الاسم، ومقاس العلبة هو النوع، واللي جواها هو القيمة."
+mnemonic = "احسب يمين، خزّن شمال."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "أنهي نوع لأنهي قيمة؟"
+columns = ["مثال", "بيشيل إيه"]
+rows = [
+  { id = "integer", label = "Integer", cells = ["42", "أعداد صحيحة"] },
+  { id = "double", label = "Double", cells = ["87.5", "أعداد فيها كسر"] },
+  { id = "string", label = "String", cells = ["\"Mona\"", "نص بين علامتين تنصيص"] },
+  { id = "boolean", label = "Boolean", cells = ["True", "صح أو غلط"] },
+]
+steps = [
+  { focus = ["integer"], say = "عدد الطلبة؟ Integer، لأن مفيش نص طالب." },
+  { focus = ["double"], say = "متوسط الدرجات؟ Double، لأنه غالبًا فيه كسر." },
+  { focus = ["string"], say = "الاسم؟ String، وبيتكتب بين علامتين تنصيص." },
+  { focus = ["boolean"], say = "ناجح ولا لأ؟ Boolean." },
+]
+
+[[chapter.concept.question]]
+kind = "code_trace"
+prompt = "تتبّع الكود واكتب قيمة كل متغير في الآخر."
+code = """
+Dim a As Integer = 7
+Dim b As Integer = 2
+Dim q As Integer = a \\ b
+Dim r As Integer = a Mod b
+Dim d As Double = a / b
+"""
+fields = { q = "q", r = "r", d = "d" }
+accepted = { q = ["3"], r = ["1"], d = ["3.5", "3,5"] }
+tags = { q = ["confusion:integer-division"], d = ["confusion:integer-division"], r = ["interpretation"] }
+why = "7 \\ 2 = 3 لأنها قسمة صحيحة، و7 Mod 2 = 1 لأنه الباقي، و7 / 2 = 3.5."
+hint = "فرّق بين \\ و/ وMod."
+difficulty = 2
+seconds = 90
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "عايز تخزّن متوسط درجات زي 87.5. أنهي نوع مناسب؟"
+options = { a = "Integer", b = "Boolean", c = "Double", d = "String" }
+right = ["c"]
+wrong = { a = ["misconception:integer-keeps-fraction"], b = ["interpretation"], d = ["misconception:string-for-math"] }
+why = "Double بيشيل الكسور. Integer هيقرّب الرقم ويضيّع الكسر، وString نص مش هتعرف تحسب بيه مباشرة."
+difficulty = 1
+seconds = 35
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "السطر x = x + 1 غلط لأن مفيش رقم بيساوي نفسه زائد واحد. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "assign", label = "علامة = هنا تخزين مش مساواة", any_of = ["تخزين", "نخزن", "يخزن", "بيخزن", "اسناد", "تعيين", "القيمه القديمه", "assignment", "نحط", "يحط"] }]
+tags = { value = ["misconception:equals-is-equation"], justification = ["interpretation"] }
+why = "علامة = في السطر ده تخزين (Assignment): خد قيمة x القديمة، زوّد واحد، وحط الناتج في x."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "vb-condition"
+title_ar = "الجمل الشرطية"
+title_en = "Conditional statements"
+summary = "البرنامج بيختار طريق واحد حسب أول شرط يطلع صح."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "basic/condition-trace"
+needs = [{ code = "vb-variables", why = "الشرط بيقارن قيم متغيرات." }]
+primary = """
+جملة If بتسأل سؤال إجابته True أو False. لو True بينفّذ اللي بعد Then، وإلا بيكمّل على ElseIf أو Else.
+الشروط بتتجرّب من فوق لتحت، وأول شرط يطلع صح بيتنفّذ، والباقي بيتساب حتى لو كان صح.
+علشان كده الترتيب مهم: لو بدأت بـ score >= 50، اللي جايب 95 هيتوقف عندها ومش هيوصل لـ score >= 85.
+And محتاجة الشرطين صح، وOr يكفيها واحد.
+"""
+alternate = """
+تخيّلها بوابات ورا بعض: بتدخل من أول بوابة مفتوحة، ومش بتبص على الباقي.
+ابدأ بالشرط الأضيق وبعدين الأوسع.
+"""
+analogy = "بتفرز فاكهة حسب الحجم بغرابيل: لو حطيت الغربال الواسع الأول، كل حاجة هتعدّي منه."
+mnemonic = "أول شرط صح يكسب، والأضيق الأول."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "درجة 75 بتعدّي على مين؟"
+nodes = [
+  { id = "start", label = "score = 75", column = 0, row = 1 },
+  { id = "first", label = "score >= 85؟", column = 1, row = 1 },
+  { id = "second", label = "score >= 65؟", column = 2, row = 1 },
+  { id = "a", label = "A", column = 1, row = 0 },
+  { id = "b", label = "B", column = 2, row = 0, tone = "good" },
+  { id = "c", label = "C", column = 3, row = 1, note = "مش هنوصل هنا" },
+]
+links = [
+  { source = "start", target = "first" },
+  { source = "first", target = "a", label = "صح" },
+  { source = "first", target = "second", label = "غلط" },
+  { source = "second", target = "b", label = "صح" },
+  { source = "second", target = "c", label = "غلط" },
+]
+steps = [
+  { focus = ["start"], say = "الدرجة 75." },
+  { focus = ["first"], say = "أكبر من أو تساوي 85؟ لأ، كمّل." },
+  { focus = ["second"], say = "أكبر من أو تساوي 65؟ آه." },
+  { focus = ["b"], say = "التقدير B، وElse مش هيتنفّذ." },
+]
+
+[[chapter.concept.question]]
+kind = "code_trace"
+prompt = "قيمة grade في الآخر إيه؟"
+code = """
+Dim score As Integer = 90
+Dim grade As String
+If score >= 50 Then
+    grade = "C"
+ElseIf score >= 65 Then
+    grade = "B"
+ElseIf score >= 85 Then
+    grade = "A"
+End If
+"""
+fields = { grade = "grade" }
+accepted = { grade = ["C", "\"C\"", "ج"] }
+tags = { grade = ["misconception:best-condition-wins"] }
+why = "أول شرط (score >= 50) صح مع 90، فاتنفّذ واتسابت باقي الشروط. الترتيب هنا غلط، ولازم نبدأ بالأعلى."
+hint = "جرّب الشروط من فوق لتحت ووقف عند أول واحد صح."
+difficulty = 3
+seconds = 80
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "score = 75. الشروط بالترتيب: score >= 85 يدّي A، وبعدها score >= 65 يدّي B، وElse يدّي C. الناتج إيه؟"
+lab = "basic/condition-trace"
+options = { a = "A", b = "B", c = "C", bc = "B وبعدها C" }
+right = ["b"]
+wrong = { a = ["interpretation"], c = ["interpretation"], bc = ["misconception:all-branches-run"] }
+why = "85 غلط، و65 صح، فـ B. وبعد ما شرط يتنفّذ، الباقي كله بيتساب."
+difficulty = 1
+seconds = 40
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "الشرط: age >= 18 And hasCard = True. الطالب عنده 20 سنة ومن غير كارت. النتيجة إيه؟"
+options = { a = "True لأن السن كفاية", b = "False لأن And محتاجة الاتنين", c = "Error", d = "True وFalse مع بعض" }
+right = ["b"]
+wrong = { a = ["confusion:and-vs-or"], c = ["interpretation"], d = ["interpretation"] }
+why = "And بتطلع True لما الشرطين يبقوا True. هنا التاني False، فالكل False."
+difficulty = 2
+seconds = 45
+
+[[chapter]]
+title_ar = "التكرار والأحداث"
+title_en = "Loops and events"
+
+[[chapter.concept]]
+code = "vb-loops"
+title_ar = "الحلقات التكرارية"
+title_en = "Loops"
+summary = "كود واحد بيتكرر بعدد محدد أو طول ما شرط متحقق."
+difficulty = 3
+importance = 5
+minutes = 25
+lab = "basic/loop-trace"
+needs = [
+  { code = "vb-variables", why = "العدّاد والمجموع متغيرات بتتحدّث كل لفة." },
+  { code = "vb-condition", why = "كل حلقة فيها شرط بيقرر تكمّل ولا تقف." },
+]
+primary = """
+For بنستخدمها لما نعرف عدد اللفات: For i = 1 To 4 بتلف أربع مرات، وi بتاخد 1 و2 و3 و4.
+Step بتغيّر مقدار الزيادة: For i = 2 To 10 Step 3 بتاخد 2 و5 و8، وتقف لأن 11 أكبر من 10.
+Do While بنستخدمها لما ما نعرفش العدد: بتلف طول ما الشرط صح. لو ما غيّرتش حاجة في الشرط جوه الحلقة، هتلف للأبد (Infinite Loop).
+وانت بتتتبّع، اكتب صف لكل لفة: قيمة i، وقيمة المجموع بعد اللفة.
+"""
+alternate = """
+قبل ما تتتبّع، عدّ اللفات: (النهاية - البداية) ÷ الخطوة، خد العدد الصحيح، وزوّد واحد.
+من 2 لـ 10 بخطوة 3: 8 ÷ 3 = 2 صحيح، زائد 1 = 3 لفات.
+"""
+analogy = "بتطلع سلم: For يعني عارف إنهم 12 درجة. While يعني اطلع لحد ما توصل للباب."
+mnemonic = "For للعدد المعروف، While للشرط."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "total = 0، وFor i = 1 To 4"
+items = [
+  { id = "start", label = "قبل الحلقة", note = "total = 0" },
+  { id = "one", label = "i = 1", note = "total = 1" },
+  { id = "two", label = "i = 2", note = "total = 3" },
+  { id = "three", label = "i = 3", note = "total = 6" },
+  { id = "four", label = "i = 4", note = "total = 10" },
+]
+steps = [
+  { focus = ["start"], say = "المجموع بيبدأ بصفر، وده مهم: لو نسيته النتيجة غلط." },
+  { focus = ["one"], say = "أول لفة: 0 + 1 = 1." },
+  { focus = ["two", "three"], say = "كل لفة بتزوّد i على المجموع القديم." },
+  { focus = ["four"], say = "آخر لفة 6 + 4 = 10. i هتبقى 5، والشرط يقف." },
+]
+
+[[chapter.concept.question]]
+kind = "code_trace"
+prompt = "تتبّع الحلقة. قيمة total في الآخر كام، والحلقة لفّت كام مرة؟"
+code = """
+Dim total As Integer = 0
+For i As Integer = 1 To 5
+    If i Mod 2 = 0 Then
+        total = total + i
+    End If
+Next
+"""
+fields = { total = "total", turns = "عدد اللفات" }
+accepted = { total = ["6"], turns = ["5"] }
+tags = { total = ["confusion:condition-in-loop"], turns = ["misconception:skipped-turn-not-counted"] }
+why = "الحلقة لفّت 5 مرات، بس المجموع زاد مع الأعداد الزوجية بس: 2 + 4 = 6."
+hint = "الحلقة بتلف حتى لو If طلع غلط."
+difficulty = 3
+seconds = 100
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الحلقة For i = 2 To 10 Step 3 هتلف كام مرة؟"
+lab = "basic/loop-trace"
+options = { two = "2", three = "3", four = "4", nine = "9" }
+right = ["three"]
+wrong = { two = ["execution"], four = ["misconception:loop-passes-limit"], nine = ["misconception:step-ignored"] }
+why = "i بتاخد 2 و5 و8. اللي بعدها 11، وده أكبر من 10، فالحلقة تقف."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "الكود ده مشكلته إيه؟ x = 1 وبعدها: Do While x < 5، وجواها Label1.Text = x.ToString()، وبعدها Loop"
+options = { a = "مش هيلف خالص", b = "هيلف للأبد لأن x ما بتتغيّرش", c = "هيلف خمس مرات", d = "مفيش مشكلة" }
+right = ["b"]
+wrong = { a = ["interpretation"], c = ["misconception:while-changes-itself"], d = ["misconception:while-changes-itself"] }
+why = "x فاضلة 1 دايمًا، فالشرط دايمًا صح. لازم سطر زي x = x + 1 جوه الحلقة."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept]]
+code = "vb-events"
+title_ar = "الأحداث في النماذج"
+title_en = "Form events"
+summary = "البرنامج مستني، ولما المستخدم يعمل حاجة بيشتغل الكود المربوط بيها."
+difficulty = 2
+importance = 4
+minutes = 20
+lab = "basic/form-events"
+needs = [{ code = "vb-variables", why = "المعالج بيقرا قيم ويخزّنها." }]
+related = [{ code = "vb-condition", why = "أول حاجة في معالج كويس إنه يتأكد من المدخلات." }]
+primary = """
+برامج النماذج ما بتمشيش من فوق لتحت، هي بتستنى حدث (Event).
+الحدث حاجة حصلت: المستخدم داس على زرار (Click)، أو النص اتغيّر (TextChanged)، أو النموذج اتفتح (Load).
+الكود اللي بيشتغل وقتها اسمه معالج الحدث (Event Handler)، ومربوط بالزرار بكلمة Handles: مثلًا Handles Button1.Click.
+كل ضغطة بتشغّل المعالج من أوله. المتغير المحلي جواه بيتعمل من جديد كل مرة، ولو عايز قيمة تفضل محفوظة بين الضغطات، عرّفها على مستوى النموذج.
+"""
+alternate = """
+الحدث هو جرس الباب، والمعالج هو اللي بتعمله لما يرن. من غير جرس، مفيش حاجة بتحصل.
+"""
+analogy = "محل فاتح ومستني زباين: كل زبون يدخل بيشغّل نفس الخطوات من الأول."
+mnemonic = "حدث، معالج، نتيجة."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "ضغطة زرار واحدة"
+nodes = [
+  { id = "user", label = "المستخدم داس احسب", column = 0, row = 0 },
+  { id = "event", label = "حدث Click", column = 1, row = 0, tone = "key" },
+  { id = "handler", label = "المعالج اشتغل", column = 2, row = 0 },
+  { id = "read", label = "قرا TextBox1", column = 3, row = 0 },
+  { id = "show", label = "كتب في Label1", column = 4, row = 0, tone = "good" },
+]
+links = [
+  { source = "user", target = "event" },
+  { source = "event", target = "handler", label = "Handles" },
+  { source = "handler", target = "read" },
+  { source = "read", target = "show" },
+]
+steps = [
+  { focus = ["user"], say = "البرنامج كان مستني، والمستخدم داس." },
+  { focus = ["event"], say = "Windows بلّغ البرنامج بحدث Click." },
+  { focus = ["handler"], say = "الكود المربوط بالحدث اشتغل من أوله." },
+  { focus = ["read", "show"], say = "قرا المدخلات، وحسب، وعرض النتيجة. وبعدها رجع يستنى." },
+]
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل حدث بلحظة حدوثه."
+left = { click = "Click", load = "Load", changed = "TextChanged" }
+right_side = { typing = "كل مرة النص في الخانة يتغيّر", open = "النموذج بيتفتح أول مرة", press = "المستخدم داس على الزرار" }
+pairs = { click = "press", load = "open", changed = "typing" }
+tags = { click = ["interpretation"], load = ["confusion:load-vs-click"], changed = ["interpretation"] }
+why = "Load مرة واحدة مع فتح النموذج، وTextChanged مع كل حرف، وClick مع كل ضغطة."
+difficulty = 1
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "count معرّف على مستوى النموذج وقيمته 0. كل ضغطة بتزوّده 1 وتكتبه في Label1. ضغطنا 3 مرات. المكتوب إيه؟"
+lab = "basic/form-events"
+options = { one = "1", three = "3", zero = "0", all = "123" }
+right = ["three"]
+wrong = { one = ["misconception:field-resets"], zero = ["interpretation"], all = ["misconception:label-appends"] }
+why = "count على مستوى النموذج فقيمته بتفضل بين الضغطات. وText بتتبدّل كل مرة، مش بتتكتب جنب القديم."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "متغير معرّف جوه معالج Click بيرجع صفر كل ضغطة. ليه، والحل إيه؟"
+min_words = 5
+ideas = [
+  { id = "local", label = "المتغير محلي وبيتعمل من جديد كل مرة", any_of = ["محلي", "من جديد", "بيتعمل كل مره", "بيتعرف كل مره", "local", "جوه المعالج", "بينتهي", "بيتمسح"] },
+  { id = "field", label = "نعرّفه على مستوى النموذج", any_of = ["مستوي النموذج", "بره المعالج", "بره الداله", "مستوي الفورم", "مستوي الكلاس", "class", "form", "Static", "الفورم"] },
+]
+model = "لأن المتغير محلي وبيتعمل من جديد كل مرة المعالج يشتغل، والحل نعرّفه بره المعالج على مستوى النموذج."
+tags = { local = ["misconception:field-resets"], field = ["application"] }
+why = "عمر المتغير المحلي بيخلص مع نهاية المعالج. لما نعرّفه على مستوى النموذج، بيعيش طول ما النموذج مفتوح."
+difficulty = 3
+seconds = 110

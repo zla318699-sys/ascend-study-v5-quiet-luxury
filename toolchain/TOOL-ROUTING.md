@@ -1,0 +1,3 @@
+# TOOL-ROUTING
+Discover exact tool and skill, inspect schema and permission, verify license/cost, use only task-relevant tools, record task ID + actual result. Figma for layout, Context7/docs for APIs, Playwright for behavior, Chrome DevTools for profiling, Git for diff. No fake agent calls. Eight optional specialist roles: software-architect, full-stack-engineer, ui-ux-director, motion-design-agent, visual-explanation-agent, zain-study-tutor, testing-agent, security-auditor. Invoke only if real supported tool exists.
+Historical detailed inventory: references/V4-BASELINE.txt; verify locally before use.

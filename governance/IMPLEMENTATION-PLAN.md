@@ -1,0 +1,2 @@
+# Coordination implementation plan
+Goal: local dependency-driven task queue, manual handoffs, independent review and persistent state. Python stdlib JSON + atomic replace; single coordinator writer. Tests first: ready dependencies, wrong owner, self review, missing evidence, persistent status. Implement coordinator CLI and verify full suite. No actual model invocation. Resource gate requires local operator measurement before heavy work; no automated host control.

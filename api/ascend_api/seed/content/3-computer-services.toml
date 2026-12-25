@@ -1,0 +1,320 @@
+code = "computer-services"
+title_ar = "صيانة الحاسب"
+title_en = "Computer Services"
+summary = "تشخّص العطل بترتيب، من غير ما تغيّر قطع بالحظ."
+lab = "workshop"
+
+[[chapter]]
+title_ar = "من زرار التشغيل للشاشة"
+title_en = "From power button to screen"
+
+[[chapter.concept]]
+code = "pc-power"
+title_ar = "مزوّد الطاقة وتوصيلاته"
+title_en = "Power supply and connectors"
+summary = "بيحوّل كهربا الحيطة لجهود يستخدمها الجهاز، وكل قطعة ليها الموصّل بتاعها."
+difficulty = 1
+importance = 4
+minutes = 15
+primary = """
+مزوّد الطاقة (PSU) بياخد كهربا متردّدة (AC) من الحيطة، وبيطلّعها مستمرة (DC) بجهود زي 12 و5 و3.3 فولت.
+الموصّل الكبير 24 سن للوحة الأم، وموصّل 4 أو 8 سنون (EPS) للمعالج، وموصّل PCIe لكارت الشاشة لو محتاج.
+لو نسيت موصّل المعالج، المراوح ممكن تلف والشاشة تفضل سودا.
+قبل ما تفتح الجهاز: افصل الكهربا، واستنى، ولمس معدن الكيس علشان تفرّغ الشحنة الساكنة. ومزوّد الطاقة نفسه ما يتفتحش، لأن مكثفاته بتحتفظ بشحنة خطر.
+"""
+alternate = """
+تلات موصلات تفتكرهم: 24 للوحة، EPS للمعالج، PCIe للكارت. وأول سؤال في أي جهاز ميت: هل الكهربا واصلة؟
+"""
+analogy = "محطة تحويل صغيرة: داخلها تيار واحد، وخارج منها خطوط بمقاسات مختلفة لكل بيت."
+mnemonic = "24 للأم، EPS للعقل، PCIe للصورة."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "الكهربا رايحة فين؟"
+nodes = [
+  { id = "wall", label = "كهربا الحيطة AC", column = 0, row = 1 },
+  { id = "psu", label = "مزوّد الطاقة", column = 1, row = 1, tone = "key", note = "بيحوّل AC لـ DC" },
+  { id = "board", label = "اللوحة الأم", column = 3, row = 0, note = "24 سن" },
+  { id = "cpu", label = "المعالج", column = 3, row = 1, note = "EPS من 4 أو 8 سنون" },
+  { id = "gpu", label = "كارت الشاشة", column = 3, row = 2, note = "PCIe لو الكارت محتاج" },
+]
+links = [
+  { source = "wall", target = "psu" },
+  { source = "psu", target = "board", label = "24 سن" },
+  { source = "psu", target = "cpu", label = "EPS" },
+  { source = "psu", target = "gpu", label = "PCIe" },
+]
+steps = [
+  { focus = ["wall", "psu"], say = "المزوّد بياخد تيار متردّد ويطلّعه مستمر." },
+  { focus = ["board"], say = "الموصّل الكبير بيشغّل اللوحة." },
+  { focus = ["cpu"], say = "المعالج ليه موصّل لوحده. ده أكتر واحد بيتنسي." },
+  { focus = ["gpu"], say = "وكروت الشاشة القوية محتاجة موصّل PCIe." },
+]
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل موصّل بالقطعة بتاعته."
+left = { main = "24 سن", eps = "EPS من 8 سنون", pcie = "PCIe من 6 أو 8 سنون" }
+right_side = { gpu = "كارت الشاشة", board = "اللوحة الأم", cpu = "المعالج" }
+pairs = { main = "board", eps = "cpu", pcie = "gpu" }
+tags = { main = ["interpretation"], eps = ["confusion:eps-vs-pcie"], pcie = ["confusion:eps-vs-pcie"] }
+why = "EPS وPCIe الاتنين ممكن يكونوا 8 سنون، بس ترتيب الجهود مختلف وما ينفعش يتبدلوا."
+hint = "موصّل المعالج بيبقى جنبه على اللوحة، فوق غالبًا."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "جمّعت جهاز جديد. المراوح بتلف، بس مفيش صورة ومفيش صوت. إيه أول توصيلة تراجعها؟"
+options = { a = "موصّل المعالج EPS", b = "كابل الهارد", c = "سماعة الكيس", d = "كابل الطابعة" }
+right = ["a"]
+wrong = { b = ["misconception:disk-stops-display"], c = ["interpretation"], d = ["interpretation"] }
+why = "المراوح بتاخد كهربا من اللوحة، فبتلف حتى لو المعالج مش واصله كهربا. من غير EPS المعالج مش هيبدأ."
+difficulty = 3
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "ينفع تفتح مزوّد الطاقة وتصلّحه بمجرد ما تفصل الكابل. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "charge", label = "المكثفات بتحتفظ بشحنة خطر", any_of = ["مكثف", "مكثفات", "شحنه", "كهربا مخزنه", "خطر", "capacitor"] }]
+tags = { value = ["misconception:psu-safe-unplugged"], justification = ["interpretation"] }
+why = "المكثفات جوه المزوّد بتفضل مشحونة بعد الفصل. المزوّد بيتغيّر كله وما بيتفتحش."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "pc-post"
+title_ar = "الإقلاع واختبار POST"
+title_en = "Boot sequence and POST"
+summary = "اللي بيحصل من ضغطة الزرار لحد ما نظام التشغيل يبدأ، وفين ممكن يقف."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "workshop/no-boot"
+needs = [{ code = "pc-power", why = "الإقلاع بيبدأ بعد ما الكهربا توصل مظبوطة." }]
+primary = """
+أول ما تضغط زرار التشغيل، المزوّد بيشتغل، والمعالج بيبدأ ينفّذ البرنامج الثابت على اللوحة: BIOS أو UEFI.
+البرنامج ده بيعمل اختبار POST: بيتأكد إن المعالج والذاكرة وكارت الشاشة شغالين.
+لو فيه مشكلة قبل ما الشاشة تشتغل، اللوحة بتبلّغك بصفارات أو لمبات.
+لو الاختبار نجح، UEFI بيدوّر على جهاز الإقلاع حسب الترتيب (Boot Order)، وبيشغّل محمّل النظام (Bootloader)، وده بيشغّل نظام التشغيل.
+علشان كده مكان وقوف الجهاز بيقولك العطل فين: قبل الصورة ولا بعدها.
+"""
+alternate = """
+قسّم الإقلاع لنصين. قبل الصورة: كهربا، معالج، ذاكرة، كارت شاشة. بعد الصورة: ترتيب إقلاع، قرص، محمّل نظام.
+رسالة No boot device معناها إن النص الأول كله سليم.
+"""
+analogy = "طيار قبل الإقلاع: بيراجع قايمة الفحص الأول، وبعدها يطلع. لو حاجة في القايمة فشلت، الطيارة ما تتحركش."
+mnemonic = "كهربا، POST، ترتيب إقلاع، محمّل، نظام."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "من الزرار للنظام"
+items = [
+  { id = "power", label = "الكهربا", note = "المزوّد قال: الجهود مظبوطة." },
+  { id = "firmware", label = "UEFI", note = "أول برنامج بيشتغل." },
+  { id = "post", label = "POST", note = "معالج، ذاكرة، كارت شاشة." },
+  { id = "order", label = "ترتيب الإقلاع", note = "أدوّر على النظام فين؟" },
+  { id = "loader", label = "محمّل النظام", note = "بيشغّل نظام التشغيل." },
+]
+steps = [
+  { focus = ["power"], say = "لو هنا المشكلة، مفيش أي حياة في الجهاز." },
+  { focus = ["firmware", "post"], say = "لو هنا، بتسمع صفارات أو تشوف لمبة تشخيص، والشاشة سودا." },
+  { focus = ["order"], say = "لو هنا، الصورة شغالة وبتشوف No boot device." },
+  { focus = ["loader"], say = "ولو هنا، القرص متشاف بس ملفات الإقلاع فيها مشكلة." },
+]
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب اللي بيحصل من ضغطة الزرار."
+items = { loader = "محمّل النظام يشتغل", post = "اختبار POST", os = "نظام التشغيل يبدأ", power = "المزوّد يشتغل", order = "البحث في ترتيب الإقلاع" }
+order = ["power", "post", "order", "loader", "os"]
+tags = { order = ["confusion:post-vs-boot"] }
+why = "POST بيختبر القطع الأول، وبعد ما ينجح بندوّر على جهاز فيه نظام."
+difficulty = 2
+seconds = 70
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الشاشة شغالة ومكتوب عليها No boot device. أنهي فحص هو الأقرب للمشكلة؟"
+lab = "workshop/no-boot"
+options = { ram = "تنضيف وتركيب الرام من جديد", order = "ترتيب الإقلاع وظهور القرص في UEFI", psu = "تغيير مزوّد الطاقة", monitor = "تغيير كابل الشاشة" }
+right = ["order"]
+wrong = { ram = ["confusion:post-vs-boot"], psu = ["confusion:post-vs-boot"], monitor = ["interpretation"] }
+why = "الرسالة نفسها دليل إن POST نجح والصورة شغالة. الباقي: هل القرص متشاف، وهل هو في ترتيب الإقلاع؟"
+hint = "الرسالة ظهرت قبل POST ولا بعده؟"
+difficulty = 3
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "الجهاز بيصفّر والشاشة سودا. الصفارات دي معناها إيه في الغالب؟"
+options = { a = "نظام التشغيل فيه فيروس", b = "POST لقى مشكلة قبل ما الصورة تشتغل", c = "الإنترنت مفصول", d = "القرص مليان" }
+right = ["b"]
+wrong = { a = ["confusion:post-vs-boot"], c = ["interpretation"], d = ["misconception:disk-stops-display"] }
+why = "الصفارات طريقة اللوحة تبلّغك بالعطل لما الشاشة لسه مش متاحة. معنى عدد الصفارات موجود في دليل اللوحة."
+difficulty = 2
+seconds = 45
+
+[[chapter]]
+title_ar = "التشخيص"
+title_en = "Troubleshooting"
+
+[[chapter.concept]]
+code = "pc-diagnosis"
+title_ar = "منهجية تشخيص الأعطال"
+title_en = "Troubleshooting method"
+summary = "خطوات ثابتة بتوصّلك للسبب بأقل تكلفة، ومن غير تخمين."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "workshop/no-display"
+needs = [{ code = "pc-post", why = "مكان وقوف الإقلاع هو أول دليل في التشخيص." }]
+primary = """
+الفني الشاطر مش بيغيّر قطع بالحظ، بيمشي على خطوات.
+واحد: حدّد المشكلة بدقة، واسأل إيه اللي اتغيّر قريب.
+اتنين: حط احتمال، وابدأ بالأبسط والأرخص: كابل، زرار، تركيبة.
+تلاتة: اختبر الاحتمال، وغيّر حاجة واحدة بس في المرة.
+أربعة: نفّذ الحل، وبعدها اتأكد إن الجهاز كله شغال.
+خمسة: سجّل المشكلة والحل.
+لو غيّرت حاجتين مع بعض واشتغل، مش هتعرف مين فيهم كان السبب.
+"""
+alternate = """
+قاعدة ذهبية: الأبسط الأول، وحاجة واحدة في المرة، واكتب اللي عملته.
+"""
+analogy = "الدكتور بيسأل ويكشف ويطلب تحليل واحد في وقته، ومش بيكتب عشر أدوية ويشوف مين نفع."
+mnemonic = "حدّد، خمّن، اختبر، نفّذ، سجّل."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "دايرة التشخيص"
+nodes = [
+  { id = "define", label = "حدّد المشكلة", column = 0, row = 1 },
+  { id = "guess", label = "احتمال واحد بسيط", column = 1, row = 1 },
+  { id = "test", label = "اختبره لوحده", column = 2, row = 1, tone = "key" },
+  { id = "fix", label = "نفّذ واتأكد", column = 3, row = 0, tone = "good" },
+  { id = "log", label = "سجّل", column = 4, row = 0 },
+]
+links = [
+  { source = "define", target = "guess" },
+  { source = "guess", target = "test" },
+  { source = "test", target = "fix", label = "طلع صح" },
+  { source = "test", target = "guess", label = "طلع غلط" },
+  { source = "fix", target = "log" },
+]
+steps = [
+  { focus = ["define"], say = "إيه اللي بيحصل بالظبط، وإيه اللي اتغيّر؟" },
+  { focus = ["guess"], say = "ابدأ بأبسط احتمال وأرخصه." },
+  { focus = ["test"], say = "اختبره لوحده. غيّر حاجة واحدة بس." },
+  { focus = ["guess", "test"], say = "طلع غلط؟ ارجع باحتمال جديد، واللي استبعدته ده معلومة." },
+  { focus = ["fix", "log"], say = "طلع صح؟ نفّذ، واتأكد من الجهاز كله، وسجّل." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الجهاز شغال ومفيش صورة. إيه أول خطوة صح؟"
+lab = "workshop/no-display"
+options = { board = "تغيير اللوحة الأم", cable = "التأكد من كابل الشاشة ومصدر الدخل", format = "إعادة تثبيت النظام", cpu = "تغيير المعالج" }
+right = ["cable"]
+wrong = { board = ["misconception:replace-first"], format = ["confusion:post-vs-boot"], cpu = ["misconception:replace-first"] }
+why = "الأبسط والأرخص الأول. كابل مخلوع أو مصدر دخل غلط بيدّوا نفس العرض، وفحصهم بياخد ثواني."
+hint = "إيه أرخص حاجة ممكن تكون السبب؟"
+difficulty = 2
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "ليه بنغيّر حاجة واحدة بس في كل اختبار؟"
+min_words = 4
+ideas = [{ id = "cause", label = "علشان نعرف السبب الحقيقي", any_of = ["نعرف السبب", "اعرف السبب", "تعرف السبب", "السبب الحقيقي", "مين السبب", "نحدد السبب", "تحديد السبب", "مين فيهم"] }]
+model = "علشان لو المشكلة اتحلت نعرف السبب الحقيقي كان إيه بالظبط."
+tags = { cause = ["application"] }
+why = "لو غيّرت حاجتين واتحلت، مش هتعرف مين السبب، وممكن تكون دفعت تمن قطعة سليمة."
+difficulty = 2
+seconds = 80
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب خطوات التشخيص."
+items = { test = "اختبر الاحتمال", log = "سجّل المشكلة والحل", define = "حدّد المشكلة", fix = "نفّذ الحل واتأكد", guess = "حط احتمال بسيط" }
+order = ["define", "guess", "test", "fix", "log"]
+tags = { order = ["interpretation"] }
+why = "مفيش احتمال من غير مشكلة محددة، ومفيش حل من غير اختبار، والتسجيل بيوفّر وقت المرة الجاية."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "pc-cooling"
+title_ar = "الحرارة والتبريد"
+title_en = "Heat and cooling"
+summary = "ليه الجهاز بيبطأ أو يقفل لوحده لما يسخن، وإزاي تعرف السبب."
+difficulty = 2
+importance = 3
+minutes = 15
+lab = "workshop/overheating"
+needs = [{ code = "pc-diagnosis", why = "أعطال الحرارة محتاجة قياس، مش تخمين." }]
+primary = """
+المعالج بيطلّع حرارة. المعجون الحراري بينقلها للمشتت، والمروحة بتطرد الهوا السخن بره.
+لو الحرارة زادت، المعالج بيقلل سرعته علشان يحمي نفسه، وده اسمه Thermal Throttling. ولو زادت أكتر، الجهاز بيقفل.
+العلامة المميزة: الجهاز كويس في الأول، وبعد دقايق من شغل تقيل بيبطأ أو يقفل.
+الأسباب الشائعة: تراب على المشتت، أو مروحة واقفة، أو معجون ناشف، أو مشتت مش متثبت كويس.
+"""
+alternate = """
+لو العطل مرتبط بالوقت والحمل، فكّر في الحرارة. لو بيحصل من أول ثانية، فكّر في حاجة تانية.
+"""
+analogy = "موتور عربية: لو الردياتير متسد، العربية تمشي شوية وبعدها تسخن وتقف."
+mnemonic = "بيقفل بعد شوية؟ قيس الحرارة الأول."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "طريق الحرارة"
+nodes = [
+  { id = "cpu", label = "المعالج", column = 0, row = 0, tone = "bad" },
+  { id = "paste", label = "المعجون", column = 1, row = 0, note = "بيملا الفراغات الصغيرة" },
+  { id = "sink", label = "المشتت", column = 2, row = 0 },
+  { id = "fan", label = "المروحة", column = 3, row = 0, tone = "key" },
+  { id = "out", label = "بره الكيس", column = 4, row = 0, tone = "good" },
+]
+links = [
+  { source = "cpu", target = "paste" },
+  { source = "paste", target = "sink" },
+  { source = "sink", target = "fan" },
+  { source = "fan", target = "out" },
+]
+steps = [
+  { focus = ["cpu"], say = "المعالج هو مصدر الحرارة." },
+  { focus = ["paste"], say = "المعجون بينقلها. لو نشف، الحرارة بتتحبس." },
+  { focus = ["sink"], say = "المشتت بيوزّعها على سطح كبير." },
+  { focus = ["fan", "out"], say = "المروحة بتطردها بره. أي حلقة تتقطع، المعالج يسخن." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الجهاز بيقفل لوحده بعد عشر دقايق من لعبة تقيلة. إيه أول قياس تعمله؟"
+lab = "workshop/overheating"
+options = { temp = "حرارة المعالج ودوران المروحة", disk = "المساحة الفاضية في القرص", net = "سرعة الإنترنت", mouse = "تعريف الماوس" }
+right = ["temp"]
+wrong = { disk = ["misconception:disk-stops-display"], net = ["interpretation"], mouse = ["interpretation"] }
+why = "العطل مرتبط بوقت وحمل، وده نمط الحرارة. القياس بيأكد أو ينفي الاحتمال في دقيقة."
+difficulty = 2
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "المعالج بيقلل سرعته لوحده لما يسخن. الغرض إيه؟"
+options = { a = "توفير الإنترنت", b = "حماية نفسه من التلف", c = "تسريع القرص", d = "ده عطل في النظام" }
+right = ["b"]
+wrong = { a = ["interpretation"], c = ["interpretation"], d = ["misconception:throttling-is-fault"] }
+why = "ده Thermal Throttling: حماية مقصودة. العطل هو سبب السخونة نفسه."
+difficulty = 1
+seconds = 35
+
+[[chapter.concept.question]]
+kind = "cloze"
+prompt = "كمّل."
+text = "المادة اللي بين المعالج والمشتت اسمها [[paste]]، واللي بتطرد الهوا السخن بره هي [[fan]]."
+blanks = { paste = ["المعجون الحراري", "معجون حراري", "المعجون", "معجون", "thermal paste"], fan = ["المروحة", "مروحة", "المراوح", "fan"] }
+tags = { paste = ["interpretation"], fan = ["interpretation"] }
+why = "المعجون بيملا الفراغات الدقيقة علشان الحرارة تعدّي، والمروحة بتخلّص الجهاز منها."
+difficulty = 1
+seconds = 40

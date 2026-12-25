@@ -1,0 +1,310 @@
+code = "databases"
+title_ar = "قواعد البيانات"
+title_en = "Databases"
+summary = "تخزّن المعلومة مرة واحدة، وتربطها صح، وتسأل عنها بلغة واضحة."
+lab = "database"
+
+[[chapter]]
+title_ar = "الجداول والعلاقات"
+title_en = "Tables and relationships"
+
+[[chapter.concept]]
+code = "db-keys"
+title_ar = "الجدول والمفتاح الأساسي"
+title_en = "Tables and primary keys"
+summary = "كل صف له هوية واحدة ما بتتكررش، ومنها نوصله من غير لخبطة."
+difficulty = 1
+importance = 5
+minutes = 15
+primary = """
+قاعدة البيانات العلائقية بتخزّن البيانات في جداول. الصف (Row) سجل واحد، زي طالب واحد. والعمود (Column) خاصية، زي الاسم أو السنة.
+علشان نوصل لصف واحد بالظبط من غير لخبطة، بنختار مفتاح أساسي (Primary Key).
+المفتاح الأساسي له شرطين: ما يتكررش، وما يبقاش فاضي (NOT NULL).
+الاسم ما ينفعش مفتاح، لأن فيه اتنين ممكن يكون لهم نفس الاسم. رقم الطالب ينفع.
+"""
+alternate = """
+اسأل نفسك سؤالين عن العمود: ممكن يتكرر؟ ممكن يبقى فاضي؟ لو الإجابة على أي واحد فيهم آه، يبقى ما ينفعش مفتاح أساسي.
+"""
+analogy = "زي الرقم القومي: ممكن ألف واحد اسمهم أحمد محمد، بس كل رقم بيدل على شخص واحد."
+mnemonic = "فريد ومش فاضي."
+
+[chapter.concept.visual]
+kind = "compare"
+title = "أنهي عمود ينفع مفتاح؟"
+columns = ["ممكن يتكرر؟", "ممكن يبقى فاضي؟", "ينفع؟"]
+rows = [
+  { id = "id", label = "رقم الطالب", cells = ["لأ", "لأ", "ينفع"] },
+  { id = "name", label = "الاسم", cells = ["آه", "لأ", "ما ينفعش"] },
+  { id = "phone", label = "التليفون", cells = ["ممكن يتكرر بين إخوات", "آه", "ما ينفعش"] },
+]
+steps = [
+  { focus = ["id"], say = "رقم الطالب: كل طالب ليه رقم، ومفيش رقم بيتكرر." },
+  { focus = ["name"], say = "الاسم ممكن يتكرر، فلو قلت هات أحمد، هات مين؟" },
+  { focus = ["phone"], say = "التليفون ممكن يبقى فاضي أو مشترك، فما يعتمدش عليه." },
+]
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "جدول الطلبة فيه: رقم الطالب، والاسم، وتاريخ الميلاد، والمحافظة. أنهي عمود ينفع مفتاح أساسي؟"
+options = { a = "الاسم", b = "رقم الطالب", c = "تاريخ الميلاد", d = "المحافظة" }
+right = ["b"]
+wrong = { a = ["misconception:name-is-unique"], c = ["misconception:name-is-unique"], d = ["interpretation"] }
+why = "رقم الطالب هو الوحيد اللي مضمون إنه ما يتكررش وما يبقاش فاضي."
+difficulty = 1
+seconds = 35
+
+[[chapter.concept.question]]
+kind = "sql"
+prompt = "اكتب استعلام يجيب أسماء الطلبة اللي في السنة التانية (grade = 2)، مترتبين حسب الاسم."
+dataset = "academy"
+sql = "SELECT name FROM students WHERE grade = 2 ORDER BY name"
+ordered = true
+tags = { error = ["execution"], columns = ["interpretation"], rows = ["confusion:where-vs-orderby"], order = ["confusion:where-vs-orderby"] }
+why = "WHERE بتختار الصفوف، وORDER BY بترتّبها. والترتيب الافتراضي تصاعدي."
+hint = "محتاج شرط يختار الصفوف، وبعده ترتيب."
+difficulty = 2
+seconds = 150
+
+[[chapter.concept.question]]
+kind = "true_false"
+prompt = "ينفع نسيب المفتاح الأساسي فاضي (NULL) لو لسه ما نعرفش قيمته. صح ولا غلط، وليه؟"
+value = false
+because = [{ id = "identity", label = "المفتاح هو اللي بيميّز الصف", any_of = ["يميز", "بيميز", "هويه", "فريد", "ما ينفعش يبقي فاضي", "لازم قيمه", "not null", "تمييز", "نوصل للصف"] }]
+tags = { value = ["misconception:null-key-allowed"], justification = ["interpretation"] }
+why = "من غير مفتاح مش هنعرف نوصل للصف ده أو نربط بيه. قاعدة البيانات نفسها بترفض مفتاح أساسي فاضي."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept]]
+code = "db-foreign"
+title_ar = "المفتاح الأجنبي والعلاقات"
+title_en = "Foreign keys and relationships"
+summary = "عمود بيشاور على صف في جدول تاني، وقاعدة البيانات بتحرس إن الإشارة صحيحة."
+difficulty = 2
+importance = 5
+minutes = 20
+lab = "database/foreign-keys"
+needs = [{ code = "db-keys", why = "المفتاح الأجنبي بيشاور على مفتاح أساسي." }]
+primary = """
+بدل ما نكتب اسم القسم جنب كل طالب، بنعمل جدول للأقسام، ونحط في جدول الطلبة رقم القسم بس. العمود ده اسمه مفتاح أجنبي (Foreign Key).
+قاعدة البيانات بتحرس العلاقة (Referential Integrity): ما ينفعش تحط رقم قسم مش موجود، وما ينفعش تمسح قسم فيه طلبة، إلا لو حددت قاعدة تانية زي ON DELETE CASCADE.
+العلاقات تلات أنواع: واحد لواحد، وواحد لكتير زي قسم وطلبته، وكتير لكتير زي طلبة ومواد.
+علاقة كتير لكتير محتاجة جدول وسيط (Junction Table)، كل صف فيه بيقول: الطالب ده في المادة دي.
+"""
+alternate = """
+المفتاح الأجنبي وعد: الرقم اللي هنا موجود فعلًا هناك. قاعدة البيانات بترفض أي عملية تكسر الوعد.
+"""
+analogy = "كارت المكتبة مكتوب عليه رقم الكتاب بس. لو الرقم مش موجود في الفهرس، الموظف مش هيقبل الكارت."
+mnemonic = "أجنبي هنا، أساسي هناك."
+
+[chapter.concept.visual]
+kind = "entities"
+title = "طلبة وأقسام ومواد"
+entities = [
+  { id = "departments", label = "departments", column = 0, row = 0, fields = [{ name = "id", key = "primary" }, { name = "name" }] },
+  { id = "students", label = "students", column = 1, row = 0, fields = [{ name = "id", key = "primary" }, { name = "name" }, { name = "department_id", key = "foreign" }] },
+  { id = "enrollments", label = "enrollments", column = 2, row = 0, fields = [{ name = "student_id", key = "both" }, { name = "course_id", key = "both" }, { name = "score" }] },
+  { id = "courses", label = "courses", column = 3, row = 0, fields = [{ name = "id", key = "primary" }, { name = "title" }] },
+]
+links = [
+  { source = "students", target = "departments", label = "كتير لواحد" },
+  { source = "enrollments", target = "students", label = "كتير لواحد" },
+  { source = "enrollments", target = "courses", label = "كتير لواحد" },
+]
+steps = [
+  { focus = ["departments", "students"], say = "كل طالب بيشاور على قسم واحد. القسم الواحد عليه طلبة كتير." },
+  { focus = ["students", "courses"], say = "الطالب بياخد كذا مادة، والمادة فيها كذا طالب. دي كتير لكتير." },
+  { focus = ["enrollments"], say = "فعملنا جدول في النص: كل صف طالب ومادة ودرجته." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "الأقسام أرقامها 1 و2 و3. حاولنا نضيف طالب وdepartment_id بتاعه 9. إيه اللي هيحصل؟"
+lab = "database/foreign-keys"
+options = { reject = "قاعدة البيانات ترفض الإضافة", add = "الطالب يتضاف عادي", create = "قسم 9 يتعمل لوحده", null = "الرقم يتحول لـ NULL" }
+right = ["reject"]
+wrong = { add = ["misconception:fk-is-comment"], create = ["misconception:fk-creates-parent"], null = ["misconception:fk-creates-parent"] }
+why = "المفتاح الأجنبي لازم يشاور على صف موجود. مفيش قسم رقمه 9، فالعملية كلها بتترفض."
+hint = "هل الرقم 9 موجود في جدول الأقسام؟"
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل مثال بنوع العلاقة."
+left = { dept = "قسم وطلبته", course = "طلبة ومواد", card = "طالب وكارنيه واحد" }
+right_side = { one = "واحد لواحد", nm = "كتير لكتير", n = "واحد لكتير" }
+pairs = { dept = "n", course = "nm", card = "one" }
+tags = { dept = ["confusion:cardinality"], course = ["confusion:cardinality"], card = ["confusion:cardinality"] }
+why = "اسأل من الناحيتين: القسم فيه كام طالب؟ والطالب في كام قسم؟ الإجابتين مع بعض بيحددوا النوع."
+difficulty = 2
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "short"
+prompt = "ليه علاقة الطلبة بالمواد محتاجة جدول تالت؟"
+min_words = 5
+ideas = [
+  { id = "many", label = "الطالب له كذا مادة، والمادة فيها كذا طالب", any_of = ["كتير لكتير", "كذا ماده", "اكتر من ماده", "كذا طالب", "اكتر من طالب", "many to many", "مواد كتير", "طلبه كتير"] },
+  { id = "cell", label = "العمود الواحد ما ينفعش يشيل كذا قيمة", any_of = ["عمود واحد", "خانه واحده", "قيمه واحده", "كل صف", "كل سطر", "جدول وسيط", "تكرار", "نكرر"] },
+]
+model = "لأن العلاقة كتير لكتير: الطالب بياخد كذا مادة والمادة فيها كذا طالب، والعمود الواحد بيشيل قيمة واحدة، فبنعمل جدول وسيط كل صف فيه طالب ومادة."
+tags = { many = ["confusion:cardinality"], cell = ["application"] }
+why = "العمود بيشيل قيمة واحدة. الجدول الوسيط بيخلي كل اشتراك صف لوحده، وكمان بنحط فيه الدرجة."
+difficulty = 3
+seconds = 120
+
+[[chapter]]
+title_ar = "الاستعلام والأمان"
+title_en = "Querying and safety"
+
+[[chapter.concept]]
+code = "db-join"
+title_ar = "ربط الجداول بـ JOIN"
+title_en = "Joining tables"
+summary = "بتجمع صفوف من جدولين لما شرط الربط يتحقق."
+difficulty = 3
+importance = 5
+minutes = 20
+lab = "database/inner-join"
+needs = [{ code = "db-foreign", why = "شرط الربط غالبًا هو المفتاح الأجنبي والمفتاح الأساسي." }]
+primary = """
+البيانات متوزعة على جداول، وعلشان نشوفها مع بعض بنستخدم JOIN.
+INNER JOIN بيقارن صفوف الجدولين حسب شرط الربط (ON)، وبيرجّع بس اللي ليهم مقابل في الناحيتين.
+لو طالب ما لوش قسم (department_id = NULL)، مش هيظهر في INNER JOIN.
+LEFT JOIN بيرجّع كل صفوف الجدول الشمال، واللي ما لوش مقابل بيجي معاه NULL.
+لو نسيت شرط ON، هتاخد كل صف مع كل صف (Cartesian Product)، يعني 5 طلبة × 3 أقسام = 15 صف.
+"""
+alternate = """
+INNER: اللي ليهم مقابل بس. LEFT: كل الشمال، ومعاه مقابله لو موجود.
+قبل ما تشغّل الاستعلام، توقّع عدد الصفوف. لو طلع أكتر بكتير، راجع شرط ON.
+"""
+analogy = "بتجهّز كروت حضور: INNER يعني اللي سجّل وجه فعلًا. LEFT يعني كل اللي سجّل، واللي ما جاش مكتوب قدامه فاضي."
+mnemonic = "INNER للمتقابلين، LEFT لكل الشمال."
+
+[chapter.concept.visual]
+kind = "flow"
+title = "مين هيظهر في INNER JOIN؟"
+nodes = [
+  { id = "mona", label = "Mona، قسم 1", column = 0, row = 0 },
+  { id = "omar", label = "Omar، قسم 2", column = 0, row = 1 },
+  { id = "nour", label = "Nour، من غير قسم", column = 0, row = 2, tone = "bad" },
+  { id = "d1", label = "1 Networks", column = 2, row = 0 },
+  { id = "d2", label = "2 Programming", column = 2, row = 1 },
+  { id = "out", label = "النتيجة: Mona وOmar", column = 4, row = 0, tone = "good" },
+]
+links = [
+  { source = "mona", target = "d1", label = "1 = 1" },
+  { source = "omar", target = "d2", label = "2 = 2" },
+  { source = "d1", target = "out" },
+  { source = "d2", target = "out" },
+]
+steps = [
+  { focus = ["mona", "d1"], say = "Mona قسمها 1، ولقينا القسم 1. الصف ده يعدّي." },
+  { focus = ["omar", "d2"], say = "Omar قسمه 2، موجود. يعدّي." },
+  { focus = ["nour"], say = "Nour قسمها NULL. NULL مش بتساوي أي حاجة، فما لهاش مقابل." },
+  { focus = ["out"], say = "INNER JOIN رجّع المتقابلين بس. LEFT JOIN كان هيرجّع Nour ومعاها NULL." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "جدول الطلبة فيه 5 طلبة، وواحدة منهم department_id بتاعها NULL. كل الباقي ليهم أقسام موجودة. INNER JOIN مع الأقسام هيرجّع كام صف؟"
+lab = "database/inner-join"
+options = { five = "5", four = "4", three = "3", fifteen = "15" }
+right = ["four"]
+wrong = { five = ["confusion:inner-vs-left"], three = ["interpretation"], fifteen = ["misconception:join-is-product"] }
+why = "أربعة ليهم مقابل في جدول الأقسام. اللي قسمها NULL ما بتقابلش أي صف، فبتختفي من النتيجة."
+hint = "NULL بتساوي كام؟"
+difficulty = 3
+seconds = 60
+
+[[chapter.concept.question]]
+kind = "sql"
+prompt = "اعرض اسم كل طالب ومعاه اسم القسم بتاعه. الطلبة اللي من غير قسم مش مطلوبين."
+dataset = "academy"
+sql = "SELECT s.name, d.name FROM students s JOIN departments d ON d.id = s.department_id"
+tags = { error = ["execution"], columns = ["interpretation"], rows = ["misconception:join-is-product"], order = ["interpretation"] }
+why = "شرط الربط هو department_id في الطلبة مع id في الأقسام. ولأن الاسمين متشابهين، بنحدد كل عمود من أنهي جدول."
+hint = "الاسمين اسمهم name، فحدد كل واحد من أنهي جدول."
+difficulty = 3
+seconds = 180
+
+[[chapter.concept.question]]
+kind = "mcq"
+prompt = "عايز كل الطلبة، حتى اللي ما لهمش قسم. تستخدم إيه؟"
+options = { a = "INNER JOIN", b = "LEFT JOIN والطلبة على الشمال", c = "WHERE department_id = NULL", d = "DELETE" }
+right = ["b"]
+wrong = { a = ["confusion:inner-vs-left"], c = ["misconception:null-equals"], d = ["interpretation"] }
+why = "LEFT JOIN بيحافظ على كل صفوف الجدول الشمال. وللعلم، المقارنة بـ NULL بتتكتب IS NULL مش بعلامة يساوي."
+difficulty = 2
+seconds = 45
+
+[[chapter.concept]]
+code = "db-transaction"
+title_ar = "المعاملات"
+title_en = "Transactions"
+summary = "كذا خطوة بتتنفذ كلها أو ولا واحدة، علشان البيانات ما تقفش في النص."
+difficulty = 3
+importance = 4
+minutes = 20
+lab = "database/transaction"
+needs = [{ code = "db-keys", why = "المعاملة بتعدّل صفوف محددة بمفاتيحها." }]
+related = [{ code = "db-foreign", why = "الاتنين بيحافظوا على سلامة البيانات." }]
+primary = """
+تحويل فلوس من حساب لحساب محتاج خطوتين: خصم من الأول وإضافة للتاني. لو الكهربا قطعت في النص، الفلوس تضيع.
+المعاملة (Transaction) بتلف الخطوتين مع بعض. BEGIN في الأول، وبعد ما كله يتم COMMIT. ولو حصل خطأ ROLLBACK، وكل حاجة ترجع زي ما كانت.
+الخصائص الأربعة ACID: الذرّية (Atomicity) كله أو ولا حاجة، والاتساق (Consistency) القواعد ما بتتكسرش، والعزل (Isolation) المعاملات ما تلخبطش بعض، والدوام (Durability) اللي اتعمله COMMIT بيفضل حتى لو الجهاز قفل.
+"""
+alternate = """
+قبل COMMIT، التغيير مسودة. بعد COMMIT، بقى حقيقة. وROLLBACK بيرمي المسودة.
+"""
+analogy = "زي ما تكتب شيك وتسلّمه: لو قطعته قبل ما تسلّمه، كأنه ما اتكتبش."
+mnemonic = "ACID: كله أو ولا حاجة، قواعد سليمة، كل واحد في حاله، واللي اتحفظ اتحفظ."
+
+[chapter.concept.visual]
+kind = "timeline"
+title = "تحويل 100 جنيه"
+items = [
+  { id = "begin", label = "BEGIN", note = "بداية المسودة." },
+  { id = "minus", label = "A ناقص 100", note = "500 بقت 400، بس لسه مسودة." },
+  { id = "plus", label = "B زائد 100", note = "200 بقت 300، لسه مسودة." },
+  { id = "commit", label = "COMMIT", note = "التغييرين اتثبتوا مع بعض." },
+]
+steps = [
+  { focus = ["begin"], say = "بدأنا معاملة. أي حاجة جاية مسودة." },
+  { focus = ["minus"], say = "خصمنا 100 من A. لو حصل خطأ دلوقتي وعملنا ROLLBACK، A هترجع 500." },
+  { focus = ["plus"], say = "ضفنا 100 لـ B." },
+  { focus = ["commit"], say = "COMMIT: الخطوتين اتثبتوا مع بعض، وبيفضلوا حتى لو السيرفر وقع." },
+]
+
+[[chapter.concept.question]]
+kind = "simulation"
+prompt = "رصيد A كان 500. بدأنا معاملة، وخصمنا 100، وقبل الإضافة لـ B حصل خطأ واتعمل ROLLBACK. رصيد A دلوقتي كام؟"
+lab = "database/transaction"
+options = { four = "400", five = "500", six = "600", zero = "0" }
+right = ["five"]
+wrong = { four = ["misconception:rollback-keeps-partial"], six = ["interpretation"], zero = ["interpretation"] }
+why = "ROLLBACK بيلغي كل اللي حصل من أول BEGIN، فالخصم كأنه ما حصلش."
+difficulty = 2
+seconds = 50
+
+[[chapter.concept.question]]
+kind = "ordering"
+prompt = "رتّب خطوات تحويل ناجح."
+items = { commit = "COMMIT", minus = "خصم من الحساب الأول", begin = "BEGIN", plus = "إضافة للحساب التاني" }
+order = ["begin", "minus", "plus", "commit"]
+tags = { order = ["execution"] }
+why = "BEGIN بيفتح المعاملة، والتعديلات جواها، وCOMMIT بيثبّتها كلها مرة واحدة."
+difficulty = 1
+seconds = 45
+
+[[chapter.concept.question]]
+kind = "matching"
+prompt = "وصّل كل خاصية بمعناها."
+left = { a = "Atomicity", c = "Consistency", i = "Isolation", d = "Durability" }
+right_side = { apart = "المعاملات اللي شغالة مع بعض ما تلخبطش بعض", all = "كل الخطوات أو ولا واحدة", stays = "بعد COMMIT البيانات بتفضل حتى لو الجهاز قفل", rules = "القواعد والقيود بتفضل سليمة" }
+pairs = { a = "all", c = "rules", i = "apart", d = "stays" }
+tags = { a = ["confusion:acid"], c = ["confusion:acid"], i = ["confusion:acid"], d = ["confusion:acid"] }
+why = "الذرّية عن الخطوات، والاتساق عن القواعد، والعزل عن التزامن، والدوام عن الحفظ."
+difficulty = 3
+seconds = 80

@@ -1,0 +1,62 @@
+[project]
+name = "ascend-study-v5"
+version = "0.2.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
+    "fastapi==0.168.4",
+    "psycopg[binary]==3.3.10",
+    "pydantic==2.14.4",
+    "pypdf==7.4.2",
+    "python-multipart==0.0.37",
+    "sqlalchemy==2.1.10",
+    "tzdata==2026.6",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "bandit==1.9.4",
+    "httpx==0.29.0",
+    "hypothesis==6.177.3",
+    "mypy==2.5.0",
+    "openapi-spec-validator==0.9.0",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["api/tests", "tests"]
+pythonpath = ["api", "api/tests", "api/tests/db", "."]
+addopts = "--strict-markers -ra"
+filterwarnings = ["error::DeprecationWarning:ascend_api"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["orchestration", "tests/test_coordinator.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"api/tests/*" = ["S105", "S106", "S608", "S603", "S607", "S311"]
+"scripts/*" = ["S603", "S607"]
+# Pydantic copies defaults for every instance; ruff only recognizes that on direct BaseModel subclasses.
+"api/ascend_api/seed/content.py" = ["RUF012"]
+# Seeded, repeatable demo behaviour. Nothing here protects anything.
+"api/ascend_api/seed/{demo,learner}.py" = ["S311"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = "api"
+packages = ["ascend_api"]
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]

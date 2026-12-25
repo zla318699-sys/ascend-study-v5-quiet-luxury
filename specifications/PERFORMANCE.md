@@ -1,0 +1,2 @@
+# PERFORMANCE
+Windows low RAM: available RAM >=1.5 GiB before heavy tasks (target 2), C free >=5 GiB, D capacity checked; do not close user apps. Sequential heavy tasks. PWA offline shell only, HTTPS install, update handling, real phone evidence separate from emulation. Lazy load routes and 3D, cap DPR, adaptive graphics, dispose WebGL, avoid perpetual animation. Measure actual performance, no invented scores.

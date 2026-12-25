@@ -1,0 +1,3 @@
+# REPOSITORIES
+React https://github.com/facebook/react ; Three.js https://github.com/mrdoob/three.js ; R3F https://github.com/pmndrs/react-three-fiber ; Motion https://github.com/motiondivision/motion ; shadcn https://github.com/shadcn-ui/ui ; Playwright https://github.com/microsoft/playwright ; superpowers https://github.com/obra/superpowers . Consider selective React Bits, Magic UI, Aceternity UI, Motion Primitives, GSAP, Lottie, Rive only after license/free verification. Do not install whole libraries blindly.
+Historical detailed inventory: references/V4-BASELINE.txt; verify locally before use.

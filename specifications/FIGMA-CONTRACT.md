@@ -1,0 +1,2 @@
+# FIGMA-CONTRACT
+Existing file https://www.figma.com/design/uE5VwnZEh6SHsc9aEFDBTm. ADE owns values/rules/motion; Figma owns layout/flows; resolve conflicts in Figma to match ADE. OPUS creates actual editable high-fidelity desktop/mobile screens, components, variables, states, flows, screenshots and implementation specs. Start with Home, Subject Universe, Study Environment, Interactive Lab, Performance & Achievements; cover all roles and screens. No Google Stitch. Do not claim existing file contains designs before inspection.
