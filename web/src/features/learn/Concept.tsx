@@ -87,11 +87,10 @@ function Concept({ concept }: { concept: Detail }) {
           </section>
         </div>
         <aside className="grid content-start gap-5">
-          {student ? <Standing concept={concept} /> : null}
-          <Notes concept={concept} onAdd={() => setWriting(true)} />
+          {student ? <><Standing concept={concept} /><Notes concept={concept} onAdd={() => setWriting(true)} /></> : null}
         </aside>
       </div>
-      <NoteDialog open={writing} onClose={() => setWriting(false)} title={t("session.noteTitle", { title: title(concept.title) })} about={{ concept_id: concept.id, subject_id: concept.subject_id }} />
+      <NoteDialog open={student && writing} onClose={() => setWriting(false)} title={t("session.noteTitle", { title: title(concept.title) })} about={{ concept_id: concept.id, subject_id: concept.subject_id }} />
     </Page>
   );
 }

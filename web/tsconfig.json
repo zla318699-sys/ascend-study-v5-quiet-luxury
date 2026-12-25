@@ -17,8 +17,19 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client", "vite-plugin-pwa/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/web.tsbuildinfo",
+    "types": [
+      "vite/client",
+      "vite-plugin-pwa/client"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src"
+  ]
 }

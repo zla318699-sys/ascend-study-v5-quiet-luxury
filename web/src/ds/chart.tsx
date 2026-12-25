@@ -14,13 +14,15 @@ export interface Bar {
 }
 
 /** Vertical bars for one measure over time. Built from boxes, so the first day sits where the language starts. */
-export function Bars({ bars, title, unit, height = 132, empty }: { bars: Bar[]; title: string; unit: string; height?: number; empty?: ReactNode }) {
+export function Bars({ bars, title, unit, height = 132, every = 1, empty }: {
+  bars: Bar[]; title: string; unit: string; height?: number; /** Name one bar in this many along the axis. */ every?: number; empty?: ReactNode;
+}) {
   const [at, setAt] = useState<string | null>(null);
   const top = Math.max(1, ...bars.map((bar) => bar.value));
   const peak = bars.find((bar) => bar.value === top && bar.value > 0);
   if (!peak && empty) return empty;
   return (
-    <figure>
+    <figure className="pt-6">
       <div aria-hidden className="relative flex items-end gap-0.5" style={{ blockSize: height }} onPointerLeave={() => setAt(null)}>
         <span className="absolute inset-x-0 top-0 border-t border-line" />
         <span className="absolute inset-x-0 top-1/2 border-t border-line" />
@@ -48,7 +50,9 @@ export function Bars({ bars, title, unit, height = 132, empty }: { bars: Bar[]; 
         })}
       </div>
       <div aria-hidden className="mt-1.5 flex gap-0.5 text-xs text-muted">
-        {bars.map((bar) => <span key={bar.key} className={cx("flex-1 truncate text-center", bar.strong && "font-semibold text-text")}>{bar.label}</span>)}
+        {bars.map((bar, index) => (
+          <span key={bar.key} className={cx("flex-1 text-center whitespace-nowrap", every === 1 ? "truncate" : "w-0 overflow-visible", bar.strong && "font-semibold text-text")}>{index % every ? "" : bar.label}</span>
+        ))}
       </div>
       <AsTable title={title} unit={unit} bars={bars} />
     </figure>

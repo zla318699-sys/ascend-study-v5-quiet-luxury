@@ -15,7 +15,7 @@ import { useAdvice } from "@/api/advice";
 import { Orb } from "./Orb";
 import { setNova, useNova } from "./store";
 
-/** The companion in the corner. It only ever says what the rules decided and why, and it can be switched off. */
+/** The companion beside the search. It only ever says what the rules decided and why, and it can be switched off. */
 export function Nova() {
   const { t } = useTranslation();
   const { nova_enabled: enabled } = useLook();
@@ -29,11 +29,7 @@ export function Nova() {
   };
   if (!enabled) return null;
   return (
-    <div
-      className="fixed end-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 lg:end-6 lg:bottom-5"
-      onKeyDown={(event) => event.key === "Escape" && open && close()}
-    >
-      {open ? <Talk onClose={close} /> : null}
+    <div className="relative" onKeyDown={(event) => event.key === "Escape" && open && close()}>
       <button
         ref={button}
         type="button"
@@ -43,10 +39,11 @@ export function Nova() {
           setOpen(!open);
           setNova(open ? "idle" : "explaining", 1800);
         }}
-        className="grid size-16 place-items-center rounded-full hover:-translate-y-0.5"
+        className="tap grid size-12 place-items-center rounded-full hover:bg-action-soft"
       >
-        <Orb state={state} className="h-16 w-14 drop-shadow-[0_10px_16px_rgb(var(--shade-rgb)/0.35)]" />
+        <Orb state={state} className="h-11 w-10" />
       </button>
+      {open ? <Talk onClose={close} /> : null}
     </div>
   );
 }
@@ -68,7 +65,7 @@ function Talk({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-label={t("shell.nova.name")}
       tabIndex={-1}
-      className="glass absolute end-0 bottom-[calc(100%+0.5rem)] max-h-[min(34rem,70dvh)] w-[min(23rem,calc(100vw-1.5rem))] overflow-y-auto rounded-sheet p-5 outline-none"
+      className="glass fixed inset-x-3 top-17 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-sheet p-5 outline-none sm:absolute sm:inset-x-auto sm:end-0 sm:top-[calc(100%+0.5rem)] sm:max-h-[min(38rem,80dvh)] sm:w-92"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg">{t("shell.nova.name")}</h2>

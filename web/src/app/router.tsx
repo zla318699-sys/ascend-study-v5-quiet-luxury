@@ -98,6 +98,7 @@ const student: RouteObject[] = [
   { path: "cortex", lazy: screen("learn", () => import("@/features/cortex/Cortex")) },
   { path: "cortex/decisions", lazy: screen("learn", () => import("@/features/cortex/Decisions")) },
   { path: "cortex/strategy", lazy: screen("learn", () => import("@/features/cortex/Strategy")) },
+  { path: "notes", lazy: screen("learn", () => import("@/features/library/Notes")) },
   { path: "achievements", lazy: screen("learn", () => import("@/features/account/Achievements")) },
   { path: "room", lazy: screen("learn", () => import("@/features/room/Room")) },
 ];
@@ -107,7 +108,6 @@ const everyone: RouteObject[] = [
   { path: "library", lazy: screen("learn", () => import("@/features/library/Library")) },
   { path: "library/search", lazy: screen("learn", () => import("@/features/library/Search")) },
   { path: "library/:documentId", lazy: screen("learn", () => import("@/features/library/Reader")) },
-  { path: "notes", lazy: screen("learn", () => import("@/features/library/Notes")) },
   { path: "labs", lazy: screen("learn", () => import("@/features/labs/Labs")) },
   { path: "labs/:labId/:scenarioId?", lazy: screen("learn", () => import("@/features/labs/Lab")) },
   { path: "settings", lazy: screen("learn", () => import("@/features/account/Settings")) },

@@ -186,7 +186,7 @@ function Analysis({ session, moves }: StepProps) {
       action={<Go moves={moves}>{feedback.result === "correct" ? t("session.analysis.goRight") : t("session.analysis.goWrong")}</Go>}
     >
       <Verdict feedback={feedback} />
-      <Parts parts={feedback.parts} />
+      <Parts question={question} parts={feedback.parts} />
     </Stage>
   );
 }

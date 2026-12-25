@@ -25,6 +25,7 @@ export function Verdict({ feedback }: { feedback: Result }) {
   const { t } = useTranslation();
   const format = useFormat();
   const look = LOOK[feedback.result];
+  // A code from the grader, or a sentence the teacher wrote by hand.
   const note = feedback.note as keyof Words["feedback"]["note"] | null;
   return (
     <div role="status" className={cx("flex items-start gap-4 rounded-card border p-5", look.tone)}>
@@ -32,28 +33,32 @@ export function Verdict({ feedback }: { feedback: Result }) {
       <div className="text-text">
         <h2 className="text-xl">{t(`feedback.title.${feedback.result}`)}</h2>
         <p className="text-sm">{t(`feedback.body.${feedback.result}`)}</p>
-        {note ? <p className="mt-1 text-sm font-semibold">{t(`feedback.note.${note}`)}</p> : null}
+        {note ? <p dir="auto" className="mt-1 text-sm font-semibold">{t(`feedback.note.${note}`, { defaultValue: note })}</p> : null}
         {feedback.result === "partial" ? <p className="num mt-1 text-sm">{t("feedback.score", { percent: format.share(feedback.score) })}</p> : null}
       </div>
     </div>
   );
 }
 
-export function Parts({ parts }: { parts: Schemas["PartView"][] }) {
+export function Parts({ parts, question }: { parts: Schemas["PartView"][]; question: Question }) {
   const { t } = useTranslation();
   if (parts.length < 2) return null;
+  const { payload } = question;
+  // A blank has no words of its own: the grader can only name it by its key.
+  const name = (part: Schemas["PartView"]) => (payload.kind === "cloze" ? t("question.blank", { number: payload.blanks.indexOf(part.id) + 1 }) : part.label);
+  const shown = payload.kind === "cloze" ? [...parts].sort((a, b) => payload.blanks.indexOf(a.id) - payload.blanks.indexOf(b.id)) : parts;
   return (
     <section>
       <h3 className="mb-2 text-sm text-muted">{t("feedback.parts")}</h3>
       <ul className="grid gap-1.5">
-        {parts.map((part) => (
+        {shown.map((part) => (
           <li key={part.id} className="flex items-start gap-2.5">
             {part.ok ? (
               <Check role="img" aria-label={t("feedback.partOk")} className="mt-1 size-5 text-good" strokeWidth={2.2} />
             ) : (
               <X role="img" aria-label={t("feedback.partNo")} className="mt-1 size-5 text-bad" strokeWidth={2.2} />
             )}
-            <span dir="auto"><Mixed>{part.label}</Mixed></span>
+            <span dir="auto"><Mixed>{name(part)}</Mixed></span>
           </li>
         ))}
       </ul>

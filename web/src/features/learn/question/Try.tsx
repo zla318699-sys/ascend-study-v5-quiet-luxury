@@ -32,7 +32,7 @@ export function Try({ question, onDone, after }: { question: Question; onDone?: 
     <div className="stage grid gap-7">
       <QuestionHead question={question} />
       <Verdict feedback={outcome.feedback} />
-      <Parts parts={outcome.feedback.parts} />
+      <Parts question={question} parts={outcome.feedback.parts} />
       <Correction question={question} feedback={outcome.feedback} />
       {outcome.mistake ? <div className="rounded-card border border-line bg-sunken p-5 sm:p-6"><MistakeDna mistake={outcome.mistake} /></div> : null}
       <p className="flex items-center gap-3 text-sm text-muted">

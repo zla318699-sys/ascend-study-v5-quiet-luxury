@@ -40,6 +40,8 @@
 }
 
 @theme inline {
+  --color-white: #fff; /* only over pictures */
+  --color-black: #000;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
@@ -112,6 +114,7 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
+  :where(.grid, .flex) > :where(*) { min-width: 0; } /* wide content scrolls inside its own box */
   h1, h2, h3, h4 { text-wrap: balance; }
   p, li, dd { text-wrap: pretty; overflow-wrap: anywhere; }
   h1 { font-weight: 300; }
@@ -123,7 +126,11 @@
   button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   button, a, input, select, textarea { transition: background-color var(--quick) var(--ease), border-color var(--quick) var(--ease), color var(--quick) var(--ease), box-shadow var(--normal) var(--ease), transform var(--quick) var(--ease), opacity var(--normal) var(--ease); }
   :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-  .on-chrome :focus-visible { outline-color: var(--chrome-ink); }
+  /* Everything placed on the dark frame keeps its meaning and only changes its ink. */
+  .on-chrome {
+    --text: var(--chrome-ink); --muted: var(--chrome-muted); --line: var(--chrome-soft); --sunken: var(--chrome-soft);
+    --edge: var(--chrome-muted); --action-ink: var(--chrome-ink); --action-soft: var(--chrome-soft); --focus: var(--chrome-ink);
+  }
   ::selection { background: rgb(var(--glow-rgb) / 0.45); }
   dialog { color: inherit; }
   svg { flex-shrink: 0; }
@@ -285,3 +292,16 @@ a:hover > .niche-icon::before { background: color-mix(in srgb, var(--chrome-ink)
 /* ------------------------------------------------------------------ the night sky of the universe */
 .night { background: radial-gradient(60rem 30rem at 82% -10%, color-mix(in srgb, var(--source-2) 34%, transparent), transparent 70%), radial-gradient(44rem 26rem at 8% 108%, rgb(var(--glow-rgb) / 0.13), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--chrome) 92%, #000), color-mix(in srgb, var(--chrome) 70%, #000)); }
 .night::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 71% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 38% 68%, #fff9, transparent), radial-gradient(1px 1px at 88% 54%, #fff, transparent), radial-gradient(1px 1px at 55% 38%, #fff8, transparent), radial-gradient(1.3px 1.3px at 24% 88%, #fffb, transparent); background-size: 260px 220px; }
+
+/* ------------------------------------------------------------------ library */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.75rem 1.5rem; }
+.shelf-row { display: flex; gap: 1.5rem; padding-block: 0.6rem 0.75rem; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scroll-snap-type: inline proximity; scroll-padding-inline: 1rem; scrollbar-width: thin; }
+.shelf-row > li { flex: 0 0 9.5rem; scroll-snap-align: start; }
+@media (min-width: 40rem) {
+  .shelf { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 12rem)); }
+  .shelf-row > li { flex-basis: 10.5rem; }
+}
+.mark-key { background: color-mix(in srgb, var(--accent) 34%, transparent); border-radius: 3px; }
+.mark-definition { background: color-mix(in srgb, var(--action) 22%, transparent); border-radius: 3px; }
+.mark-question { background: linear-gradient(transparent 82%, var(--warn) 82%); }
+.map-ground { background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--edge) 45%, transparent) 1px, transparent 1.6px) 0 0 / 26px 26px, var(--surface); }

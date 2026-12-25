@@ -1,15 +1,41 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { readdirSync, readFileSync } from "node:fs";
+import type { Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 const api = "http://127.0.0.1:19551";
+
+/** Image decoders and base fonts that pdf.js fetches by name. Its script engine is deliberately not among them. */
+function pdfFiles(): Plugin {
+  const root = "node_modules/pdfjs-dist";
+  const files = new Map<string, string>([
+    ...["jbig2.wasm", "openjpeg.wasm", "qcms_bg.wasm"].map((name) => [`wasm/${name}`, `${root}/wasm/${name}`] as const),
+    ...readdirSync(`${root}/standard_fonts`).map((name) => [`fonts/${name}`, `${root}/standard_fonts/${name}`] as const),
+  ]);
+  return {
+    name: "pdf-files",
+    configureServer(server) {
+      server.middlewares.use("/pdfjs", (request, response, next) => {
+        const file = files.get((request.url ?? "").slice(1));
+        if (!file) return next();
+        if (file.endsWith(".wasm")) response.setHeader("content-type", "application/wasm");
+        response.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const [name, file] of files) this.emitFile({ type: "asset", fileName: `pdfjs/${name}`, source: readFileSync(file) });
+    },
+  };
+}
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     react(),
     tailwindcss(),
+    pdfFiles(),
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src/pwa",

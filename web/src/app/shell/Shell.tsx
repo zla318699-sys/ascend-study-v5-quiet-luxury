@@ -30,7 +30,6 @@ export function Shell() {
   const matches = useMatches();
   const quiet = matches.some((match) => (match.handle as Handle | undefined)?.quiet);
   const busy = useNavigation().state === "loading";
-  const { role } = useMe();
   useSettingsSync();
   useUpdatePrompt();
   return (
@@ -48,7 +47,6 @@ export function Shell() {
         </main>
       </div>
       {quiet ? null : <Pocket />}
-      {role === "student" && !quiet ? <Nova /> : null}
       <Command />
       <Toasts />
       <ScrollRestoration />
@@ -154,8 +152,8 @@ function TopBar() {
         <kbd dir="ltr" className="ms-auto hidden rounded-xs border border-line bg-raised px-1.5 text-xs lg:block">Ctrl K</kbd>
       </button>
       <div className="ms-auto flex items-center gap-1">
-        {role === "student" ? <Running /> : null}
-        <ModeToggle />
+        {role === "student" ? <><Running /><Nova /></> : null}
+        <span className={role === "student" ? "hidden sm:block" : undefined}><ModeToggle /></span>
         <Account name={name} />
       </div>
     </header>
